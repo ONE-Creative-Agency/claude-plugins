@@ -32,15 +32,15 @@ Sanity (the editor at /admin) ── publish ──► ONE rebuild relay ──�
   - **`staging`** → `https://<repo>-staging.one-agency.workers.dev`: the studio check link, hidden from search engines. Sanity publishes rebuild staging until launch.
   - **`main`** → the **live site**: `https://<repo>.one-agency.workers.dev` before launch, the client's own domain after. After launch, Sanity publishes rebuild main, so **publishing in Sanity changes the live site**.
 - **One Sanity project per client**, in ONE's Sanity organisation (`oubftl5le`). The client gets one shared login (Nicky invites it). The dataset is public (read-only): published words and photos are public anyway.
-- **Settings and keys** live in GitHub → the repo → Settings → Environments (`staging`, `production`). Non-secret settings are variables; keys are secrets. Cloudflare deploy access is two GitHub **organisation** secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, set once in ONE-Creative-Agency: every `<client>-site` repo inherits them, so nobody sets them per repo.
+- **Settings and keys** live in GitHub → the repo → Settings → Environments (`staging`, `production`). Non-secret settings are variables; keys are secrets. Cloudflare deploy access is two repo secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, the same on every site. ONE is on GitHub Free, so organisation secrets don't reach private repos: each repo needs its own copy. They're set from Nicky's keys file (commands.md → Cloudflare deploy secrets), never typed by hand.
 
 ## House rules (non-negotiable)
 
 1. **Run commands with Claude Code's own Bash tool.** On Windows this is Git Bash: use the bash commands in `commands.md`.
 2. **Confirm before anything the public will see**: any push or merge to `main`, and after launch any Sanity publish. Say plainly "This updates the live site `<address>`" and wait for a clear yes in a question box.
-3. **Never** force-push, reset hard, delete a repo, branch, Worker or Sanity project/dataset, or change repo settings beyond: adding the Studio team to a new site repo, and setting the non-secret GitHub variables listed in `commands.md` with the user's yes. Anything else: tell the user to ask Nicky.
+3. **Never** force-push, reset hard, delete a repo, branch, Worker or Sanity project/dataset, or change repo settings beyond: adding the Studio team to a new site repo, setting the non-secret GitHub variables listed in `commands.md` with the user's yes, and setting the two Cloudflare repo secrets from the keys file (commands.md → Cloudflare deploy secrets). Anything else: tell the user to ask Nicky.
 4. **Never run `wrangler deploy`, `wrangler secret` or `wrangler delete` locally.** Publishing happens only on GitHub. `npm run dev`, `npm run build` and `npx wrangler dev` for local checks are fine.
-5. **Never ask for, accept or repeat a token, API key or password in chat**, and never write one in a file. Nicky types them straight into GitHub or Sanity. If someone pastes one, tell them it must be replaced (revoked) and ask Nicky.
+5. **Never ask for, accept or repeat a token, API key or password in chat**, and never write one in a file. Nicky types them straight into GitHub or Sanity, or into the Cloudflare keys file outside any repo (commands.md → Cloudflare deploy secrets), which Claude never opens, prints or copies, only pipes into `gh secret set`. If someone pastes one, tell them it must be replaced (revoked) and ask Nicky.
 6. **Only touch repos in ONE-Creative-Agency whose name ends in `-site`**, and Sanity projects that belong to them (the ID in their `site.config.js`).
 7. Keep command output out of the chat. Summarise it in a line.
 8. When something fails, quote the one line of the error that matters, say what it means in plain words, and who fixes it (the user, or Nicky). Don't retry the same failing command more than once.
@@ -60,4 +60,4 @@ Sanity (the editor at /admin) ── publish ──► ONE rebuild relay ──�
 
 ## Who to ask
 
-Nicky (Head of Operations) owns the GitHub org, ONE's Cloudflare and Sanity accounts, and these settings. Hand over to Nicky for: the Cloudflare org secrets (only if missing or the token stopped working), Sanity project admin rights, the client's Sanity login, the rebuild relay, domains and DNS, Turnstile keys, email sending, analytics, org invites and Studio team membership, and deleting anything. Write the handover as a short checklist the user can forward.
+Nicky (Head of Operations) owns the GitHub org, ONE's Cloudflare and Sanity accounts, and these settings. Hand over to Nicky for: the Cloudflare secrets on a new repo (only when the keys file isn't on this computer), Sanity project admin rights, the client's Sanity login, the rebuild relay, domains and DNS, Turnstile keys, email sending, analytics, org invites and Studio team membership, and deleting anything. Write the handover as a short checklist the user can forward.

@@ -44,17 +44,17 @@ Say: "I'm creating a private project for <client> on GitHub, from ONE's site tem
 Write this checklist for the user to forward (fill in the names; no keys in it):
 
 > **New client site: <Client>** (`ONE-Creative-Agency/<repo>`, Sanity project `<projectId>`)
-> 1. (Only if the check below failed) Cloudflare org secrets: make sure `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exist in ONE-Creative-Agency and their repository access includes `<repo>`. Don't add them to the repo itself.
+> 1. (Only if they weren't set above) On your computer, open Claude Code and say **set Cloudflare secrets for `<repo>`**.
 > 2. Sanity: invite the client's shared login as Editor, and add the studio designers who need it.
 > 3. (Only if it failed) Add the Studio team to the repo, or set up the Sanity rebuild webhook.
 
-Before writing it, check the new repo can see the Cloudflare org secrets (commands.md → Cloudflare deploy secrets). Normally it can, so leave step 1 out. Only if they're missing, keep step 1 and say the first deploy can't go out until it's done.
+Before writing it, set the Cloudflare secrets (commands.md → Cloudflare deploy secrets): if the keys file is on this computer and filled in, say "I'll copy ONE's Cloudflare deploy keys into the new repo", get a yes, run the copy script and check both names show a new time; leave step 1 out. If there's no keys file, keep step 1 and say the first deploy can't go out until it's done.
 
 ## 6. First push to staging
 
 Commit ("<Client>: new site from ONE's template") on a new `staging` branch and push (commands.md → Publishing). Watch the run.
 
-- **Secrets missing:** the run stops at Deploy with the missing-secrets message. The org secrets aren't reaching this repo: hand step 1 to Nicky. Tell the user to say **send it to staging** once Nicky confirms.
+- **Secrets missing:** the run stops at Deploy with the missing-secrets message. The Cloudflare secrets aren't on the repo yet: set them now if the keys file is here, otherwise hand step 1 to Nicky. Tell the user to say **send it to staging** once Nicky confirms.
 - **Success:** get the address, open it in the browser pane, and check the home page, the contact page and `/admin` load. Then test rebuild on publish: change a word on the home page in Sanity, publish, and check a new run starts within a minute (`gh run list --branch staging --limit 1`); change it back.
 
 ## 7. Wrap up
