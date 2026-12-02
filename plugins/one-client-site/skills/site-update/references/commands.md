@@ -61,7 +61,7 @@ Stop background servers when done.
 
 If `merge --ff-only` refuses, main has changes staging doesn't: `git checkout staging && git merge main`, push staging, check it, then try again.
 
-A run that fails with "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are missing" means Nicky hasn't set the repo secrets yet (site-new handover).
+A run that fails with "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are missing" means the repo can't see the Cloudflare org secrets; an authentication error at Deploy means the token was rolled or expired. Both are Nicky's (see Cloudflare deploy secrets below).
 
 ## GitHub settings (environments)
 
@@ -80,7 +80,15 @@ Non-secret variables Claude may set **after the user's yes** (one command per va
 
 List them: `gh variable list --env <env>`. A change only takes effect on the next deploy (`gh workflow run deploy.yml --ref <branch>`).
 
-**Secrets are Nicky's** (GitHub → repo → Settings → Secrets and variables → Actions / Environments): `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (repo secrets), `TURNSTILE_SECRET` and `SANITY_WRITE_TOKEN` (environment secrets, both environments). Check they exist without seeing them: `gh secret list` and `gh secret list --env <env>`.
+**Secrets are Nicky's.** Per site: `TURNSTILE_SECRET` and `SANITY_WRITE_TOKEN` (environment secrets in the repo, both environments); check they exist without seeing them with `gh secret list --env <env>`. The Cloudflare deploy secrets are org-wide (next section).
+
+## Cloudflare deploy secrets (organisation level)
+
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are **GitHub organisation secrets** in ONE-Creative-Agency (org Settings → Secrets and variables → Actions), shared with the org's private repos. Every new `<client>-site` repo inherits them: **don't ask for them on a new repo**.
+
+- **The token** is ONE's Cloudflare *account* API token named **`github-deploys`** (Workers permissions). One token serves every site. Cloudflare never shows its value again after creation; if it's lost or leaked, Nicky **Rolls** it in Cloudflare and updates the org secret. All sites pick up the new value on their next run.
+- **Check the repo can see them** (names only, never values): `gh api repos/ONE-Creative-Agency/<repo>/actions/organization-secrets --jq '.secrets[].name'`. Both names should be listed. If not, or the call is refused, hand to Nicky: "Check the org secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exist and their repository access includes `<repo>`."
+- **Never add them as repo or environment secrets.** A repo-level secret with the same name overrides the org one, and goes stale the next time the token is rolled. If `gh secret list` shows either name on a repo, ask Nicky to delete the repo copy.
 
 ## Sanity (Sanity MCP tools)
 

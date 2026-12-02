@@ -21,4 +21,4 @@ Takes an approved client design to a live production website, and keeps it runni
 
 Every run updates ONE's **Client sites** page (https://claude.ai/artifact/UyvSwmAJGgrgkt3WJeNa86): stage, links, what each site waits on and the next prompt. Its **SEO** tab shows each site's monthly report and the three things to fix next. Designers need edit access to that page.
 
-Admin steps (Cloudflare secrets, Sanity webhook and logins, DNS, Turnstile, email sending) are handed to Nicky as a checklist. Owner: Nicky.
+Cloudflare deploy access (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) is set once as GitHub organisation secrets, so new site repos need no Cloudflare setup. Admin steps (Sanity webhook and logins, DNS, Turnstile, email sending) are handed to Nicky as a checklist. Owner: Nicky.
