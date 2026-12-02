@@ -7,6 +7,8 @@ description: Take an approved ONE client website live on the client's own domain
 
 Read `references/house-rules.md` and `references/commands.md` first. Launch has steps only Nicky can do; this skill prepares them, does the rest, and publishes only after a clear yes. It can be run in parts: check what's already done (GitHub variables and secrets lists, `wrangler.jsonc` routes, the live address) and pick up from there.
 
+**First time on this computer?** If `gh auth status` fails, Node 22+ is missing, or `~/.one/copy-cloudflare-keys.sh` doesn't exist, run **site-setup** first (it walks a new teammate through Git Bash, GitHub, folders and the Cloudflare keys), then carry on here.
+
 ## 1. Pre-launch checks (report as a list: done / missing)
 
 - The client approved the site on the review link (ask), and the client's editors have their Sanity logins (`npx sanity users list --invitations`; if not, site-update → Job G step 5).
