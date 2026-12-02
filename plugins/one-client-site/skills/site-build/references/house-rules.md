@@ -32,7 +32,7 @@ Sanity (the editor at /admin) ── publish ──► ONE rebuild relay ──�
   - **`staging`** → `https://<repo>-staging.one-agency.workers.dev`: the studio check link, hidden from search engines. Sanity publishes rebuild staging until launch.
   - **`main`** → the **live site**: `https://<repo>.one-agency.workers.dev` before launch, the client's own domain after. After launch, Sanity publishes rebuild main, so **publishing in Sanity changes the live site**.
 - **One Sanity project per client**, in ONE's Sanity organisation (`oubftl5le`). The client gets one shared login (Nicky invites it). The dataset is public (read-only): published words and photos are public anyway.
-- **Settings and keys** live in GitHub → the repo → Settings → Environments (`staging`, `production`). Non-secret settings are variables; keys are secrets. Cloudflare deploy access is two repo secrets Nicky sets on each new repo.
+- **Settings and keys** live in GitHub → the repo → Settings → Environments (`staging`, `production`). Non-secret settings are variables; keys are secrets. Cloudflare deploy access is two GitHub **organisation** secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, set once in ONE-Creative-Agency: every `<client>-site` repo inherits them, so nobody sets them per repo.
 
 ## House rules (non-negotiable)
 
@@ -60,4 +60,4 @@ Sanity (the editor at /admin) ── publish ──► ONE rebuild relay ──�
 
 ## Who to ask
 
-Nicky (Head of Operations) owns the GitHub org, ONE's Cloudflare and Sanity accounts, and these settings. Hand over to Nicky for: Cloudflare secrets on a new repo, Sanity project admin rights, the client's Sanity login, the rebuild relay, domains and DNS, Turnstile keys, email sending, analytics, org invites and Studio team membership, and deleting anything. Write the handover as a short checklist the user can forward.
+Nicky (Head of Operations) owns the GitHub org, ONE's Cloudflare and Sanity accounts, and these settings. Hand over to Nicky for: the Cloudflare org secrets (only if missing or the token stopped working), Sanity project admin rights, the client's Sanity login, the rebuild relay, domains and DNS, Turnstile keys, email sending, analytics, org invites and Studio team membership, and deleting anything. Write the handover as a short checklist the user can forward.
