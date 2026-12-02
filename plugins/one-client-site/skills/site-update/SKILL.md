@@ -1,6 +1,6 @@
 ---
 name: site-update
-description: Change a ONE client website, before or after launch. Content changes (words, photos, pages, menu, contact details) are made in Sanity, by the editor or by Claude with a yes before publishing on a live site; design and code changes go to the staging check link first, then to the live site after a clear yes. Also opens an existing site's folder, checks why a publish failed, reads contact form messages, changes settings like the enquiry email, and runs the monthly SEO report onto the Client sites board. Use when someone says "update the Dalton site", "change the text on the about page", "add a page", "send it to staging", "publish to the live site", "the site didn't update", "work on the UnBread site", "change where the form emails go", "SEO report for UnBread", "how is the site doing in Google", or "what should we fix for SEO".
+description: Change a ONE client website, before or after launch. Content changes (words, photos, pages, menu, contact details) are made in Sanity, by the editor or by Claude with a yes before publishing on a live site; design and code changes go to the staging check link first, then to the live site after a clear yes. Also opens an existing site's folder, checks why a publish failed, reads contact form messages, changes settings like the enquiry email, shares the site with the client for review before launch (the staging link behind a passcode, plus Sanity logins for the client's editors), and runs the monthly SEO report onto the Client sites board. Use when someone says "update the Dalton site", "change the text on the about page", "add a page", "send it to staging", "publish to the live site", "the site didn't update", "work on the UnBread site", "change where the form emails go", "share the site with the client", "send Dalton a review link", "give the client a Sanity login", "add an editor", "SEO report for UnBread", "how is the site doing in Google", or "what should we fix for SEO".
 ---
 
 # Update a client site
@@ -21,6 +21,7 @@ Live or not? Live once `main` has deployed and `SITE_URL` is set in production (
 - **Something didn't update / a publish failed:** **Job D**.
 - **Form messages:** **Job E**.
 - **SEO report** (how it's doing in Google, what to fix for search): **Job F**. This one doesn't need the site's folder.
+- **Share with the client** (a review link before launch, Sanity logins for the client's editors): **Job G**.
 
 ## Job A: content in Sanity
 
@@ -38,7 +39,7 @@ A new page made from existing sections is content too: create `page-<name>-<lang
 2. Make the change following site-build's rules (sections as component + schema + query; client copy in Sanity; logical CSS properties).
 3. Refresh ONE's shared files (commands.md → Shared files).
 4. Build locally and check the pages it touches, at desktop and phone widths.
-5. Push to staging, watch, give the check link: "Check it and tell me when it's good to go live, or what to change."
+5. Push to staging, watch, give the check link: "Check it and tell me when it's good to go live, or what to change." If the client already has the staging link (Job G), say the client will see this change too, and only push what has been checked locally.
 6. **To the live site:** ask "This updates the live site `<address>`. Go ahead?" — "Yes, update the live site" / "Not yet". Then publish staging to main (commands.md), watch, and check the live pages.
 
 New Sanity fields deploy with the code. Content in new fields must be filled and published after the code is live, or the section shows empty: plan that order with the user.
@@ -67,6 +68,22 @@ If `SANITY_WRITE_TOKEN` is set, messages are in the Studio under "Form messages"
 2. If the latest report is older than this month's run, or the user asks for fresh numbers, run the workflow for this site and pull.
 3. Put it on the board's SEO tab with your three fixes (commands.md → SEO reports).
 4. Tell the user in five lines or fewer: the headline numbers against last month, the three fixes, and any source still not connected (and who connects it). Offer to make a fix that's content (Job A) or design (Job B); never start one without a yes.
+
+## Job G: share the site with the client (review link and Sanity logins)
+
+Before launch the staging link doubles as the **client review link**, behind a passcode page (like the previews): it is already hidden from search engines, and the client's own Sanity edits rebuild it in about two minutes, so they see their changes. Run this on Nicky's computer: setting the passcode and inviting people need admin rights on the repo and the Sanity project. Do the parts that are missing (check each first).
+
+1. **Ready?** Staging has deployed, and the studio has checked every page on desktop and phone (ask). Say: "Once the client has this link, everything sent to staging is what they see."
+2. **Passcode support.** Refresh ONE's shared files (commands.md → Shared files); `worker/index.js` must then contain `REVIEW_GATE`. Check `wrangler.jsonc` has the staging assets block with `"run_worker_first": true` (commands.md → Client review); a site made before it was added needs the block once: add it, build, commit "Client review passcode on staging".
+3. **Passcode.** If `gh secret list --env staging` already shows `STAGING_PASSCODE`, skip to 4. Otherwise ask in a question box with two suggestions (two simple words and a number, e.g. `harbour-light-42`, at least 8 characters; the user may type their own). Set it after a yes (commands.md → Client review). Say: "Keep the passcode with the job in ONE Flow. It isn't stored in the project files, and I won't repeat it." No admin rights: hand "set the client review passcode for `<repo>`" to Nicky.
+4. **Deploy and check.** Push staging (or `gh workflow run deploy.yml --ref staging` if nothing changed) and watch. The run log must show `Client review passcode: on`. Open the link in the browser pane: the passcode page shows in the client's name; the user enters the passcode; check two pages and `/admin` load.
+5. **Sanity logins for the client's editors.** Ask for the email address of each person who will edit (one box; they type the addresses). Use the address they sign in to Google or Microsoft with if they use one: a Sanity account belongs to its sign-in method, and an invite accepted with a different method doesn't connect.
+   - **Role:** **Editor** (edits and publishes, can't change project settings) where the project's plan has it: Editor exists on Sanity's Growth plan and up. On the Free plan the only roles are **Administrator** and **Viewer**, so ask Nicky in a question box: "Administrator (edits; can also change settings)" / "Viewer (looks only)" / "Upgrade to Growth first, then Editor". Note the answer for this site on the board (`note`). Never Administrator without that answer.
+   - **Confirm, then invite:** "This emails a Sanity invite to <addresses> as <role> for the <Client> website. Send?" — "Yes, send the invites" / "Not yet". Then invite each (commands.md → Client review) and list pending invites to check.
+6. **The message for the client** (Claude drafts it; the user sends it, and sends the passcode separately): the review link; that the passcode follows in a separate message; that a Sanity invite arrives from Sanity, to accept with the same sign-in they were invited with; the editor address `<link>/admin` and that a published change shows on the review link in about two minutes; that this is the review version, the real address comes at launch, and the studio may be updating it while they look. If they're Administrators: "please don't change anything under sanity.io/manage; ask us instead."
+7. **Board:** add `{"who": "Client", "what": "Reviewing the site on the review link"}` to `waiting`, and set `next` to site-launch once they approve.
+
+Adding a person later is step 5 alone. Taking the passcode off: delete the `STAGING_PASSCODE` environment secret (Nicky) and redeploy staging. Changing it: set a new one and redeploy; everyone has to enter the new one.
 
 ## Wrap up
 

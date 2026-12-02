@@ -9,7 +9,7 @@ Read `references/house-rules.md` and `references/commands.md` first. Launch has 
 
 ## 1. Pre-launch checks (report as a list: done / missing)
 
-- The client approved the staging site (ask).
+- The client approved the site on the review link (ask), and the client's editors have their Sanity logins (`npx sanity users list --invitations`; if not, site-update → Job G step 5).
 - No "Need image" placeholders or "Client name" leftovers: build, then `grep -rl "Need image\|Client name\|example.com" dist --include=*.html`.
 - Every page has a search title and description (query pages missing `seoTitle`/`seoDescription` in each language). Offer to write the missing ones (≤60 and ≤155 characters, in the brand's voice, without keyword stuffing).
 - Other languages: native review done (ask).
@@ -56,7 +56,7 @@ The deploy creates the DNS records. Ask Nicky for a redirect rule from the addre
 2. Set `rebuildBranch: 'main'` in `site.config.js` (from now on, Sanity publishes rebuild the live site), commit it on staging.
 3. Ask in a question box: "This publishes the site at `https://<domain>` for everyone. Go ahead?" — "Yes, go live" / "Not yet". With "Not yet", set `rebuildBranch` back to `'staging'` and push staging, so Sanity publishes keep updating the check link.
 4. Publish staging to main (commands.md), watch the run, then check `https://<domain>`, `www.`, a missing page (404), `/sitemap-index.xml`, `/robots.txt` (must allow crawling) and the form.
-5. Test rebuild on publish once more (publish a small change in Sanity, see a run start on `main`, undo it), and tell the user: from here on, **publishing in Sanity changes the live site.**
+5. Test rebuild on publish once more (publish a small change in Sanity, see a run start on `main`, undo it), and tell the user: from here on, **publishing in Sanity changes the live site.** Tell the client too, in the launch message: their edits now go straight to the live site, and the review link stops following their edits (it stays as the studio's check link, still behind the passcode).
 
 ## 7. After launch
 

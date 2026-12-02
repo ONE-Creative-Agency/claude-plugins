@@ -80,7 +80,7 @@ Non-secret variables Claude may set **after the user's yes** (one command per va
 
 List them: `gh variable list --env <env>`. A change only takes effect on the next deploy (`gh workflow run deploy.yml --ref <branch>`).
 
-**Secrets are Nicky's.** Per site: `TURNSTILE_SECRET` and `SANITY_WRITE_TOKEN` (environment secrets in the repo, both environments); check they exist without seeing them with `gh secret list --env <env>`. The Cloudflare deploy secrets have their own section below.
+**Secrets are Nicky's.** Per site: `TURNSTILE_SECRET` and `SANITY_WRITE_TOKEN` (environment secrets in the repo, both environments); check they exist without seeing them with `gh secret list --env <env>`. The Cloudflare deploy secrets and the client review passcode (`STAGING_PASSCODE`) have their own sections below.
 
 ## Cloudflare deploy secrets
 
@@ -123,6 +123,35 @@ The values travel through stdin, never as command arguments, so they don't show 
 - **No keys file on this computer** (someone other than Nicky runs site-new): don't ask for the values. Put "run **set Cloudflare secrets for `<repo>`**" on Nicky's handover; on Nicky's computer that's the copy script.
 - **Rolling the token** (lost, leaked, or expired): Nicky clicks **Roll** on `github-deploys` in Cloudflare (the old value stops working at once), pastes the new value into the keys file, then says **update the Cloudflare token on all sites**. Claude lists the repos that have it (command above), shows the list, and after a yes runs the copy script for each. Each site picks it up on its next run; nothing else changes.
 - **Paid GitHub plan later:** org secrets with repository access "Private repositories" would replace all of this. Repo secrets override org ones, so the repo copies would then need deleting.
+
+## Client review (staging link behind a passcode, Sanity logins)
+
+Before launch the staging link is also the client's review link. With the `STAGING_PASSCODE` secret in the repo's `staging` environment, the deploy switches on a passcode page (ONE's shared Worker) on every page of the staging link, `/admin` included. Visitors stay signed in for 30 days; a new passcode signs everyone out. The live site never has it.
+
+**Staging assets block** in `wrangler.jsonc` (`env.staging`, after `"routes": []`), so every page passes through the Worker on staging. Sites made before ONE's template had it need it added once; without it the deploy stops with an error rather than publishing unlocked:
+```
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        "html_handling": "auto-trailing-slash",
+        "not_found_handling": "404-page",
+        "run_worker_first": true
+      },
+```
+
+| What | Command |
+|---|---|
+| Is a passcode set? (name only) | `gh secret list --env staging --repo ONE-Creative-Agency/<repo>` |
+| Set or change it (after the user's yes; needs repo admin) | `gh secret set STAGING_PASSCODE --env staging --repo ONE-Creative-Agency/<repo> --body "<passcode>"` |
+| Apply it | `cd "<repo>" && gh workflow run deploy.yml --ref staging`, watch; the log shows `Client review passcode: on` |
+| Take it off (Nicky) | `gh secret delete STAGING_PASSCODE --env staging --repo ONE-Creative-Agency/<repo>`, then redeploy staging |
+| Who has Sanity access | `cd "<repo>" && npx sanity users list --invitations` |
+| Invite an editor (after the user's yes; needs Sanity project admin) | `cd "<repo>" && npx sanity users invite <email> --role <editor\|administrator\|viewer>` |
+
+- The passcode is light gatekeeping, not real security. Never write it in a file, commit message, the board or a handover; it lives in the GitHub secret and with the job in ONE Flow.
+- **Sanity roles depend on the project's plan.** Free: Administrator and Viewer only. Growth and up: also Editor (edit and publish, no project settings), Contributor (drafts only) and Developer. Editors and Administrators take a paid seat on Growth; Viewers are free. If `--role editor` is refused, the project is on Free: ask (site-update → Job G).
+- An invite is an email from Sanity to someone outside ONE: always confirm the addresses and role first. Pending invites show in `users list --invitations`; a person who signs in with a different method than they were invited with arrives as a separate account with no access (Nicky removes it and re-invites).
+- The client's editors use the Studio at `<check link>/admin` before launch and `https://<domain>/admin` after; the CORS addresses already cover both.
 
 ## Sanity (Sanity MCP tools)
 
