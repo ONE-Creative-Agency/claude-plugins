@@ -97,8 +97,15 @@ List them: `gh variable list --env <env>`. A change only takes effect on the nex
 | What | Command |
 |---|---|
 | Is it set on a repo? (names only) | `gh secret list --repo ONE-Creative-Agency/<repo>` |
-| Set both on one repo (after the user's yes) | `( set -a; . <(tr -d '\r' < ~/.one/cloudflare.env); set +a; printf %s "$CLOUDFLARE_API_TOKEN" \| gh secret set CLOUDFLARE_API_TOKEN --repo ONE-Creative-Agency/<repo> && printf %s "$CLOUDFLARE_ACCOUNT_ID" \| gh secret set CLOUDFLARE_ACCOUNT_ID --repo ONE-Creative-Agency/<repo> )` |
+| Set both on one repo (after the user's yes) | the three lines below |
 | Repos that have them (for a roll) | `for r in $(gh repo list ONE-Creative-Agency --limit 300 --json name --jq '.[].name \| select(endswith("-site"))'); do gh secret list --repo ONE-Creative-Agency/$r \| grep -q '^CLOUDFLARE_API_TOKEN' && echo $r; done` |
+
+Set both on one repo (three lines; also what Nicky pastes into a plain terminal if auto mode blocks it):
+```
+eval "$(tr -d '\r' < ~/.one/cloudflare.env)"
+printf %s "$CLOUDFLARE_API_TOKEN" | gh secret set CLOUDFLARE_API_TOKEN --repo ONE-Creative-Agency/<repo>
+printf %s "$CLOUDFLARE_ACCOUNT_ID" | gh secret set CLOUDFLARE_ACCOUNT_ID --repo ONE-Creative-Agency/<repo>
+```
 
 The values travel through stdin, never as command arguments, so they don't show in the output. Setting secrets needs admin rights on the repo (Nicky's account has them). If Claude Code's auto mode blocks the set command, don't work around it: show Nicky the exact command and ask them to run it themselves in a plain terminal (Windows: Start menu → Git Bash; Mac: Terminal), paste it, press Enter, then check with `gh secret list`.
 
