@@ -45,7 +45,7 @@ Write this checklist for the user to forward (fill in the names; no keys in it):
 
 > **New client site: <Client>** (`ONE-Creative-Agency/<repo>`, Sanity project `<projectId>`)
 > 1. (Only if they weren't set above) On your computer, open Claude Code and say **set Cloudflare secrets for `<repo>`**.
-> 2. Sanity: invite the client's shared login as Editor, and add the studio designers who need it.
+> 2. Sanity: add the studio designers who need it. The client's editors are invited later, when the site is ready for their review (**share the site with the client**, site-update).
 > 3. (Only if it failed) Add the Studio team to the repo, or set up the Sanity rebuild webhook.
 
 Before writing it, set the Cloudflare secrets (commands.md → Cloudflare deploy secrets): if the keys file is on this computer and filled in, say "I'll copy ONE's Cloudflare deploy keys into the new repo", get a yes, run the copy script and check both names show a new time; leave step 1 out. If there's no keys file, keep step 1 and say the first deploy can't go out until it's done.

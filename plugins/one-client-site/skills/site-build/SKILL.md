@@ -70,4 +70,4 @@ First update the sites board (commands.md → Sites board): `stage: "staging"` o
 
 - What was built: pages, section types, document types, languages.
 - What's left before launch: native review, missing photos ("Need image" placeholders), content the client must supply, anything that differs from the design.
-- Next: **site-launch** when the client approves.
+- Next: share it with the client for review: on Nicky's computer, say **share the site with the client** (site-update, Job G: the review link behind a passcode, and Sanity logins for their editors). Then **site-launch** when the client approves.
