@@ -26,9 +26,10 @@ Run each check (commands.md → Checks and Sanity), then show one line per item,
 | Projects folder | `git config --global --get one.siteFolder`, else `one.previewFolder` |
 | Sanity connector | the Sanity MCP tools are available and `list_organizations` returns without asking for authorisation |
 | ONE's Sanity organisation | `list_organizations` includes `oubftl5le` |
+| Cloudflare keys file (Nicky's computer only) | `grep -cE '^CLOUDFLARE_(API_TOKEN\|ACCOUNT_ID)=.+' ~/.one/cloudflare.env` prints `2`; skip the row for anyone but Nicky |
 | Sanity login (for rebuild on publish) | `cd "<base>" && npx -y sanity@latest projects list` prints a table (not "You must login first") |
 
-If everything is ✅, say so in one line, then go to step 8.
+If everything is ✅, say so in one line, then go to step 9.
 
 ## 3. GitHub (Git, GitHub CLI, login, name, organisation, Studio team)
 
@@ -57,7 +58,17 @@ Needed once, so the site's "Rebuild site" webhook can be set up (publishing in S
 
 If no folder is saved: explain "each client site gets its own folder, linked to GitHub, inside one parent folder". Ask in a question box: `C:\GitHub_Local` (Recommended) on Windows, `~/GitHub_Local` on a Mac, or another path. **Never** the NAS or a Google Drive, Dropbox, OneDrive or iCloud folder (syncing fights with Git). Create it and save it: `git config --global one.siteFolder "<path>"` (Windows: the `C:/GitHub_Local` form).
 
-## 8. Done
+## 8. Cloudflare keys file (Nicky only)
+
+Ask once: "Are you the person who looks after ONE's Cloudflare keys (Nicky)?" Anyone else: skip this step; site-new hands the secrets to Nicky.
+
+For Nicky, if the check didn't print `2`:
+1. Explain: "Every client site needs ONE's Cloudflare deploy keys. GitHub Free can't share them across repos, so I'll keep one copy in a private file on this computer and copy it into each new site for you. You paste the values in yourself; I never see them."
+2. Create the folder and an empty template, never overwriting a filled-in file: `mkdir -p ~/.one && [ -s ~/.one/cloudflare.env ] || printf 'CLOUDFLARE_API_TOKEN=\nCLOUDFLARE_ACCOUNT_ID=\n' > ~/.one/cloudflare.env`, then `chmod 600 ~/.one/cloudflare.env`.
+3. Open it: Windows `notepad "$(cygpath -w ~/.one/cloudflare.env)"`, Mac `open -e ~/.one/cloudflare.env`. Tell Nicky: paste the `github-deploys` token after `CLOUDFLARE_API_TOKEN=` and the account ID (Cloudflare dashboard → Workers & Pages, right-hand side) after `CLOUDFLARE_ACCOUNT_ID=`, no spaces or quotes, save, close. If the token's value is lost, **Roll** it in Cloudflare first.
+4. Repeat the check. Offer once to update the existing sites now (commands.md → Cloudflare deploy secrets → Rolling).
+
+## 9. Done
 
 Three or four lines: what's ready, anything still waiting on Nicky (and the exact message to send), anything skipped with "Not now". Then:
 - "To start a client's production site, say **new client website**."

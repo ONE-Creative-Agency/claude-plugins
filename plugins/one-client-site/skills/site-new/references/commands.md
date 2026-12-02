@@ -61,7 +61,7 @@ Stop background servers when done.
 
 If `merge --ff-only` refuses, main has changes staging doesn't: `git checkout staging && git merge main`, push staging, check it, then try again.
 
-A run that fails with "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are missing" means the repo can't see the Cloudflare org secrets; an authentication error at Deploy means the token was rolled or expired. Both are Nicky's (see Cloudflare deploy secrets below).
+A run that fails with "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID are missing" means the repo's Cloudflare secrets aren't set yet; an authentication error at Deploy means the token was rolled or expired and this repo still has the old value. See Cloudflare deploy secrets below.
 
 ## GitHub settings (environments)
 
@@ -80,15 +80,31 @@ Non-secret variables Claude may set **after the user's yes** (one command per va
 
 List them: `gh variable list --env <env>`. A change only takes effect on the next deploy (`gh workflow run deploy.yml --ref <branch>`).
 
-**Secrets are Nicky's.** Per site: `TURNSTILE_SECRET` and `SANITY_WRITE_TOKEN` (environment secrets in the repo, both environments); check they exist without seeing them with `gh secret list --env <env>`. The Cloudflare deploy secrets are org-wide (next section).
+**Secrets are Nicky's.** Per site: `TURNSTILE_SECRET` and `SANITY_WRITE_TOKEN` (environment secrets in the repo, both environments); check they exist without seeing them with `gh secret list --env <env>`. The Cloudflare deploy secrets have their own section below.
 
-## Cloudflare deploy secrets (organisation level)
+## Cloudflare deploy secrets
 
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are **GitHub organisation secrets** in ONE-Creative-Agency (org Settings → Secrets and variables → Actions), shared with the org's private repos. Every new `<client>-site` repo inherits them: **don't ask for them on a new repo**.
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are **repo secrets on every `<client>-site` repo**, with the same values everywhere. ONE is on GitHub Free, where organisation secrets don't reach private repos, so they're copied to each repo from one **keys file** on Nicky's computer.
 
-- **The token** is ONE's Cloudflare *account* API token named **`github-deploys`** (Workers permissions). One token serves every site. Cloudflare never shows its value again after creation; if it's lost or leaked, Nicky **Rolls** it in Cloudflare and updates the org secret. All sites pick up the new value on their next run.
-- **Check the repo can see them** (names only, never values): `gh api repos/ONE-Creative-Agency/<repo>/actions/organization-secrets --jq '.secrets[].name'`. Both names should be listed. If not, or the call is refused, hand to Nicky: "Check the org secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` exist and their repository access includes `<repo>`."
-- **Never add them as repo or environment secrets.** A repo-level secret with the same name overrides the org one, and goes stale the next time the token is rolled. If `gh secret list` shows either name on a repo, ask Nicky to delete the repo copy.
+- **The token** is ONE's Cloudflare *account* API token named **`github-deploys`** (Workers permissions). One token serves every site. Cloudflare never shows its value again after creation.
+- **The keys file:** `~/.one/cloudflare.env` (Windows: `C:\Users\<name>\.one\cloudflare.env`), outside every repo and every synced folder, made by **site-setup**. Two lines, filled in by Nicky in Notepad / TextEdit, never in chat:
+  ```
+  CLOUDFLARE_API_TOKEN=
+  CLOUDFLARE_ACCOUNT_ID=
+  ```
+  **Claude never opens, prints, copies or commits this file.** Check it's filled in without showing values: `grep -cE '^CLOUDFLARE_(API_TOKEN|ACCOUNT_ID)=.+' ~/.one/cloudflare.env` must print `2`.
+
+| What | Command |
+|---|---|
+| Is it set on a repo? (names only) | `gh secret list --repo ONE-Creative-Agency/<repo>` |
+| Set both on one repo (after the user's yes) | `( set -a; . <(tr -d '\r' < ~/.one/cloudflare.env); set +a; printf %s "$CLOUDFLARE_API_TOKEN" \| gh secret set CLOUDFLARE_API_TOKEN --repo ONE-Creative-Agency/<repo> && printf %s "$CLOUDFLARE_ACCOUNT_ID" \| gh secret set CLOUDFLARE_ACCOUNT_ID --repo ONE-Creative-Agency/<repo> )` |
+| Repos that have them (for a roll) | `for r in $(gh repo list ONE-Creative-Agency --limit 300 --json name --jq '.[].name \| select(endswith("-site"))'); do gh secret list --repo ONE-Creative-Agency/$r \| grep -q '^CLOUDFLARE_API_TOKEN' && echo $r; done` |
+
+The values travel through stdin, never as command arguments, so they don't show in the output. Setting secrets needs admin rights on the repo (Nicky's account has them).
+
+- **No keys file on this computer** (someone other than Nicky runs site-new): don't ask for the values. Put "run **set Cloudflare secrets for `<repo>`**" on Nicky's handover; on Nicky's computer that's the one-repo command above.
+- **Rolling the token** (lost, leaked, or expired): Nicky clicks **Roll** on `github-deploys` in Cloudflare (the old value stops working at once), pastes the new value into the keys file, then says **update the Cloudflare token on all sites**. Claude lists the repos that have it (command above), shows the list, and after a yes runs the set command for each. Each site picks it up on its next run; nothing else changes.
+- **Paid GitHub plan later:** org secrets with repository access "Private repositories" would replace all of this. Repo secrets override org ones, so the repo copies would then need deleting.
 
 ## Sanity (Sanity MCP tools)
 
