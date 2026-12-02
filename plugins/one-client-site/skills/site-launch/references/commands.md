@@ -97,20 +97,31 @@ List them: `gh variable list --env <env>`. A change only takes effect on the nex
 | What | Command |
 |---|---|
 | Is it set on a repo? (names only) | `gh secret list --repo ONE-Creative-Agency/<repo>` |
-| Set both on one repo (after the user's yes) | the three lines below |
+| Set both on one repo (after the user's yes) | `bash ~/.one/copy-cloudflare-keys.sh <repo>` (the copy script below) |
 | Repos that have them (for a roll) | `for r in $(gh repo list ONE-Creative-Agency --limit 300 --json name --jq '.[].name \| select(endswith("-site"))'); do gh secret list --repo ONE-Creative-Agency/$r \| grep -q '^CLOUDFLARE_API_TOKEN' && echo $r; done` |
 
-Set both on one repo (three lines; also what Nicky pastes into a plain terminal if auto mode blocks it):
+**The copy script** `~/.one/copy-cloudflare-keys.sh`, saved next to the keys file by site-setup (no secrets in it). It reads the keys file, refuses to send an empty value, sets both secrets together and lists their names:
 ```
-eval "$(tr -d '\r' < ~/.one/cloudflare.env)"
-printf %s "$CLOUDFLARE_API_TOKEN" | gh secret set CLOUDFLARE_API_TOKEN --repo ONE-Creative-Agency/<repo>
-printf %s "$CLOUDFLARE_ACCOUNT_ID" | gh secret set CLOUDFLARE_ACCOUNT_ID --repo ONE-Creative-Agency/<repo>
+#!/usr/bin/env bash
+# Copies ONE's Cloudflare deploy keys from ~/.one/cloudflare.env into a site repo's secrets.
+# Usage: bash ~/.one/copy-cloudflare-keys.sh <repo>   (never prints the values)
+set -euo pipefail
+repo="${1:?usage: copy-cloudflare-keys.sh <repo>}"
+eval "$(tr -d '\r' < "$HOME/.one/cloudflare.env")"
+if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+  echo "Stopped: a value is empty in ~/.one/cloudflare.env. Nothing was sent." >&2; exit 1
+fi
+printf %s "$CLOUDFLARE_API_TOKEN" | gh secret set CLOUDFLARE_API_TOKEN --repo "ONE-Creative-Agency/$repo"
+printf %s "$CLOUDFLARE_ACCOUNT_ID" | gh secret set CLOUDFLARE_ACCOUNT_ID --repo "ONE-Creative-Agency/$repo"
+gh secret list --repo "ONE-Creative-Agency/$repo" | grep '^CLOUDFLARE_'
 ```
 
-The values travel through stdin, never as command arguments, so they don't show in the output. Setting secrets needs admin rights on the repo (Nicky's account has them). If Claude Code's auto mode blocks the set command, don't work around it: show Nicky the exact command and ask them to run it themselves in a plain terminal (Windows: Start menu → Git Bash; Mac: Terminal), paste it, press Enter, then check with `gh secret list`.
+Run it (after the user's yes): `bash ~/.one/copy-cloudflare-keys.sh <repo>`. Both secrets must show a new time in its output. Always set the pair with the script, never piece by piece: pasted lines that run in another shell, or without the keys loaded, set **empty** secrets that GitHub accepts silently, and the deploy then fails with the missing-secrets message.
 
-- **No keys file on this computer** (someone other than Nicky runs site-new): don't ask for the values. Put "run **set Cloudflare secrets for `<repo>`**" on Nicky's handover; on Nicky's computer that's the one-repo command above.
-- **Rolling the token** (lost, leaked, or expired): Nicky clicks **Roll** on `github-deploys` in Cloudflare (the old value stops working at once), pastes the new value into the keys file, then says **update the Cloudflare token on all sites**. Claude lists the repos that have it (command above), shows the list, and after a yes runs the set command for each. Each site picks it up on its next run; nothing else changes.
+The values travel through stdin, never as command arguments, so they don't show in the output. Setting secrets needs admin rights on the repo (Nicky's account has them). If Claude Code's auto mode blocks it, don't work around it: ask Nicky to run it themselves in the Claude app's Terminal panel (Windows PowerShell: `& "C:\Program Files\Git\bin\bash.exe" ~/.one/copy-cloudflare-keys.sh <repo>`; Mac: `bash ~/.one/copy-cloudflare-keys.sh <repo>`), then check with `gh secret list`.
+
+- **No keys file on this computer** (someone other than Nicky runs site-new): don't ask for the values. Put "run **set Cloudflare secrets for `<repo>`**" on Nicky's handover; on Nicky's computer that's the copy script.
+- **Rolling the token** (lost, leaked, or expired): Nicky clicks **Roll** on `github-deploys` in Cloudflare (the old value stops working at once), pastes the new value into the keys file, then says **update the Cloudflare token on all sites**. Claude lists the repos that have it (command above), shows the list, and after a yes runs the copy script for each. Each site picks it up on its next run; nothing else changes.
 - **Paid GitHub plan later:** org secrets with repository access "Private repositories" would replace all of this. Repo secrets override org ones, so the repo copies would then need deleting.
 
 ## Sanity (Sanity MCP tools)

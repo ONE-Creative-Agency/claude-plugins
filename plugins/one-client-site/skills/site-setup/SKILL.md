@@ -66,7 +66,8 @@ For Nicky, if the check didn't print `2`:
 1. Explain: "Every client site needs ONE's Cloudflare deploy keys. GitHub Free can't share them across repos, so I'll keep one copy in a private file on this computer and copy it into each new site for you. You paste the values in yourself; I never see them."
 2. Create the folder and an empty template, never overwriting a filled-in file: `mkdir -p ~/.one && [ -s ~/.one/cloudflare.env ] || printf 'CLOUDFLARE_API_TOKEN=\nCLOUDFLARE_ACCOUNT_ID=\n' > ~/.one/cloudflare.env`, then `chmod 600 ~/.one/cloudflare.env`.
 3. Open it: Windows `notepad "$(cygpath -w ~/.one/cloudflare.env)"`, Mac `open -e ~/.one/cloudflare.env`. Tell Nicky: paste the `github-deploys` token after `CLOUDFLARE_API_TOKEN=` and the account ID (Cloudflare dashboard → Workers & Pages, right-hand side) after `CLOUDFLARE_ACCOUNT_ID=`, no spaces or quotes, save, close. If the token's value is lost, **Roll** it in Cloudflare first.
-4. Repeat the check. Offer once to update the existing sites now (commands.md → Cloudflare deploy secrets → Rolling).
+4. Save the copy script (commands.md → Cloudflare deploy secrets → The copy script) as `~/.one/copy-cloudflare-keys.sh`, overwriting any older copy. It holds no secrets.
+5. Repeat the check. Offer once to update the existing sites now (commands.md → Cloudflare deploy secrets → Rolling).
 
 ## 9. Done
 

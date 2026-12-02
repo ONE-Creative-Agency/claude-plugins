@@ -48,7 +48,7 @@ Write this checklist for the user to forward (fill in the names; no keys in it):
 > 2. Sanity: invite the client's shared login as Editor, and add the studio designers who need it.
 > 3. (Only if it failed) Add the Studio team to the repo, or set up the Sanity rebuild webhook.
 
-Before writing it, set the Cloudflare secrets (commands.md → Cloudflare deploy secrets): if the keys file is on this computer and filled in, say "I'll copy ONE's Cloudflare deploy keys into the new repo", get a yes, run the set command and check with `gh secret list`; leave step 1 out. If there's no keys file, keep step 1 and say the first deploy can't go out until it's done.
+Before writing it, set the Cloudflare secrets (commands.md → Cloudflare deploy secrets): if the keys file is on this computer and filled in, say "I'll copy ONE's Cloudflare deploy keys into the new repo", get a yes, run the copy script and check both names show a new time; leave step 1 out. If there's no keys file, keep step 1 and say the first deploy can't go out until it's done.
 
 ## 6. First push to staging
 
