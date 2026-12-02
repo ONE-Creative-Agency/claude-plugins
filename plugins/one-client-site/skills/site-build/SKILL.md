@@ -7,6 +7,8 @@ description: Build a ONE client website from its approved design, in a `<client>
 
 Read `references/house-rules.md` and `references/commands.md` first. Work in the `<client>-site` folder (if this session isn't on it, `cd` there; if it doesn't exist, run **site-new** first). Plan the whole build first, then do it in parts, each ending on staging, so the user can check as you go.
 
+**First time on this computer?** If `gh auth status` fails, Node 22+ is missing, or `~/.one/copy-cloudflare-keys.sh` doesn't exist, run **site-setup** first (it walks a new teammate through Git Bash, GitHub, folders and the Cloudflare keys), then carry on here.
+
 ## 1. Get the design
 
 Ask where it is, if not known (question box): the client's `-preview` repo (clone it next to the site folder, read-only, and use its `staging` branch if it's newer than `main`), Astro source (a repo or folder), or HTML files on this computer. It must be the complete approved design: every page, CSS, JS, fonts, images.

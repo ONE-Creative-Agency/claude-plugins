@@ -3,7 +3,7 @@
 Takes an approved client design to a live production website, and keeps it running: **Astro** pages, **Sanity** editor at `/admin`, **Cloudflare Workers** hosting on ONE's account, published by **GitHub Actions** (nobody logs in to Cloudflare).
 
 ## Skills
-- **site-setup**: once per computer. Checks everything below and installs or connects what's missing (GitHub, Node, the Sanity connector and login, the projects folder), asking first. The other skills send you here when something's missing.
+- **site-setup**: once per computer, for everyone who builds sites. Checks everything below and installs or connects what's missing (Git and Git Bash, GitHub, Node, the Sanity connector and login, the projects folder, the Cloudflare keys file and copy script), asking first. The other skills send you here when something's missing.
 - **site-new**: new `<client>-site` repo from `ONE-Creative-Agency/site-template`, Studio team access, the client's Sanity project with starter pages and languages, Nicky's handover, first push to staging.
 - **site-build**: brings the design in (a client preview, Astro source or HTML), turns repeated blocks into Sanity sections, moves the content into Sanity, adds other languages, compares with the design, sends to staging.
 - **site-launch**: pre-launch checks, an SEO baseline and redirects for any old site, domain and DNS (moved to Cloudflare or kept at the client's host), contact form email, Turnstile, analytics, Search Console and Bing access, go-live after a clear yes.
@@ -21,4 +21,4 @@ Takes an approved client design to a live production website, and keeps it runni
 
 Every run updates ONE's **Client sites** page (https://claude.ai/artifact/UyvSwmAJGgrgkt3WJeNa86): stage, links, what each site waits on and the next prompt. Its **SEO** tab shows each site's monthly report and the three things to fix next. Designers need edit access to that page.
 
-Cloudflare deploy access (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) is kept in one keys file on Nicky's computer (`~/.one/cloudflare.env`, made by site-setup) and copied into each new site repo by site-new; ONE is on GitHub Free, so org secrets can't reach private repos. Admin steps (Sanity webhook and logins, DNS, Turnstile, email sending) are handed to Nicky as a checklist. Owner: Nicky.
+Cloudflare deploy access (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) is kept in a keys file on each site builder's computer (`~/.one/cloudflare.env`, made by site-setup; the values come from Nicky, never by chat) and copied into each new site repo by site-new; ONE is on GitHub Free, so org secrets can't reach private repos. Admin steps (Sanity webhook and logins, DNS, Turnstile, email sending) are handed to Nicky as a checklist. Owner: Nicky.

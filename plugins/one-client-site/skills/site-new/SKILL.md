@@ -9,7 +9,7 @@ Read `references/house-rules.md` and `references/commands.md` first. This makes 
 
 ## 1. Setup check (silent unless something's missing)
 
-`gh auth status` works, org membership is `active`, Node 22+ is installed, a project folder is set (commands.md → Checks), and the Sanity tools answer (`list_organizations` includes `oubftl5le`). If anything is missing, run **site-setup** first, then carry on here.
+`gh auth status` works, org membership is `active`, Node 22+ is installed, a project folder is set (commands.md → Checks), the Sanity tools answer (`list_organizations` includes `oubftl5le`), and the Cloudflare keys file and copy script are in `~/.one/` (commands.md → Cloudflare deploy secrets). If anything is missing, or this is the person's first client site, run **site-setup** first, then carry on here.
 
 ## 2. The details
 
@@ -48,13 +48,13 @@ Write this checklist for the user to forward (fill in the names; no keys in it):
 > 2. Sanity: add the studio designers who need it. The client's editors are invited later, when the site is ready for their review (**share the site with the client**, site-update).
 > 3. (Only if it failed) Add the Studio team to the repo, or set up the Sanity rebuild webhook.
 
-Before writing it, set the Cloudflare secrets (commands.md → Cloudflare deploy secrets): if the keys file is on this computer and filled in, say "I'll copy ONE's Cloudflare deploy keys into the new repo", get a yes, run the copy script and check both names show a new time; leave step 1 out. If there's no keys file, keep step 1 and say the first deploy can't go out until it's done.
+Before writing it, set the Cloudflare secrets (commands.md → Cloudflare deploy secrets): if the keys file is on this computer and filled in, say "I'll copy ONE's Cloudflare deploy keys into the new repo", get a yes, run the copy script and check both names show a new time; leave step 1 out. If there's still no keys file (they couldn't get the values from Nicky yet), keep step 1 and say the first deploy can't go out until it's done.
 
 ## 6. First push to staging
 
 Commit ("<Client>: new site from ONE's template") on a new `staging` branch and push (commands.md → Publishing). Watch the run.
 
-- **Secrets missing:** the run stops at Deploy with the missing-secrets message. The Cloudflare secrets aren't on the repo yet: set them now if the keys file is here, otherwise hand step 1 to Nicky. Tell the user to say **send it to staging** once Nicky confirms.
+- **Secrets missing:** the run stops at Deploy with the missing-secrets message. The Cloudflare secrets aren't on the repo yet: set them now with the copy script if the keys file is here, otherwise hand step 1 to Nicky. Tell the user to say **send it to staging** once Nicky confirms.
 - **Success:** get the address, open it in the browser pane, and check the home page, the contact page and `/admin` load. Then test rebuild on publish: change a word on the home page in Sanity, publish, and check a new run starts within a minute (`gh run list --branch staging --limit 1`); change it back.
 
 ## 7. Wrap up

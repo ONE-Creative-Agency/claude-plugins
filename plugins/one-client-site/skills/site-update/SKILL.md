@@ -7,6 +7,8 @@ description: Change a ONE client website, before or after launch. Content change
 
 Read `references/house-rules.md` and `references/commands.md` first.
 
+**First time on this computer?** If `gh auth status` fails, Node 22+ is missing, or `~/.one/copy-cloudflare-keys.sh` doesn't exist, run **site-setup** first (it walks a new teammate through Git Bash, GitHub, folders and the Cloudflare keys), then carry on here.
+
 ## 0. Find the site
 
 If this session isn't on a `-site` folder: list the client sites, ask which (question box), then clone it into `<base>` if it isn't there, or `git pull --ff-only` on `staging` if it is. `npm ci` if `node_modules` is missing. Read `site.config.js` for the worker name, languages and Sanity project.
