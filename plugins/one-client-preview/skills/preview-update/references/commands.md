@@ -7,7 +7,9 @@ Work out the OS once: `uname -s` (`MINGW…`/`MSYS…` = Windows, `Darwin` = Mac
 `<base>` is the user's preview folder, saved in git config. Read it with:
 `git config --global --get one.previewFolder`
 
-`<repo>` is the folder `<base>/<name>-preview`. Run repo commands as `cd "<repo>" && …` in one call, because the working folder may reset between calls.
+`<repo>` is the folder `<base>/<name>-preview` (or `<base>/docs-studio`, `<base>/<name>-studio` for studio pages). Run repo commands as `cd "<repo>" && …` in one call, because the working folder may reset between calls.
+
+**Studio pages:** the commands below are written for `-preview` repos. For a studio repo, use its real name wherever they say `<name>-preview`, and see **Studio pages** at the end for what else changes.
 
 ## Checks
 
@@ -215,6 +217,36 @@ To re-publish after a passcode change: `gh workflow run deploy.yml --repo ONE-Cr
 | `403` / `Permission denied` | Google-side permission | Nicky |
 | `already exists` / `not available` (site create) | Firebase site name taken | Pick another siteId |
 | "template placeholder" (run skipped) | preview.json not filled in | Fill it in |
+
+## Studio pages (studio.oneagency.one)
+
+What changes for `docs-studio` and `<name>-studio` repos (house-rules → Studio pages):
+
+| What | Command or rule |
+|---|---|
+| List studio repos | `gh repo list ONE-Creative-Agency --limit 200 --json name --jq '.[].name' \| grep -- '-studio$'` |
+| Get the shared docs repo | not in `<base>` yet: `cd "<base>" && gh repo clone ONE-Creative-Agency/docs-studio`; already there: `cd "<base>/docs-studio" && git fetch origin` |
+| Docs already in it | `cd "<base>/docs-studio" && git ls-tree -d --name-only origin/main:site` |
+| Create a studio page with its own repo | `cd "<base>" && gh repo create ONE-Creative-Agency/<name>-studio --template ONE-Creative-Agency/studio-template --private --clone` |
+| Give the Studio team Write | `gh api -X PUT orgs/ONE-Creative-Agency/teams/studio/repos/ONE-Creative-Agency/<name>-studio -f permission=push` |
+| Refresh the publishing script | as in Keep the publishing tools current, but from **`studio-template`**: `gh api repos/ONE-Creative-Agency/studio-template/contents/tools/build.js -H "Accept: application/vnd.github.raw" > tools/build.js.new && mv tools/build.js.new tools/build.js` |
+
+**Names and links**
+- `<name>-studio`: `siteId` is `one-<slug>-studio`, live link `https://studio.oneagency.one/<slug>/` (e.g. repo `oceana-onboarding-studio`, site `one-oceana-onboarding-studio`, link `studio.oneagency.one/oceana-onboarding/`). The repo name must end in `-studio`; the site ID 6–30 characters.
+- `docs-studio`: site `one-docs-studio`. The list of docs is `https://studio.oneagency.one/docs/`; a doc is `https://studio.oneagency.one/docs/<doc-name>/`. `<doc-name>`: lowercase letters, numbers and hyphens, short and plain (`onboarding`, `traffic-process`, `rate-card-guide`).
+- Check a link: `curl -s -o /dev/null -w '%{http_code}' https://studio.oneagency.one/<slug>/` (`200` = good).
+- Adobe Fonts check and reminder: use `studio.oneagency.one` as `<domain>`.
+
+**A new doc in `docs-studio`**
+1. Its files go in `site/<doc-name>/`, with `index.html` as the doc's first page and its images, styles and scripts inside that folder (e.g. `site/<doc-name>/assets/`). Links inside the doc stay relative. Bringing in files: copy the site root's contents into `site/<doc-name>/`, never over `site/` itself.
+2. Add the doc to `site/index.html`, newest first, between the `DOCS:START` and `DOCS:END` comments, with the same markup as the other lines: `<li><a href="<doc-name>/"><span class="t"><Title></span><span class="d"><YYYY-MM-DD></span></a></li>`.
+3. Commit as `Docs: <Title>` (new) or `Docs: <Title> – <change>` (update).
+
+**Shared staging.** `docs-studio` has one `staging` branch for everyone. Before publishing, show `git log --oneline origin/main..origin/staging`: if it holds other people's docs, say so, because publishing puts those live too, and ask before going ahead.
+
+**No passcode, no job folder** for `docs-studio`. For a `<name>-studio` repo the passcode works as for previews, and the job folder copy goes to `03_Work Files/Studio page/<date> <label>`.
+
+**Previews board:** studio pages go on the same board. `kind`: `Studio doc`, `Tool` or `App`. A `<name>-studio` repo is one row (`doc_id` = repo name). Each doc in `docs-studio` is its own row: `doc_id` = `docs-studio-<doc-name>`, `repo` = `docs-studio`, `client` = `ONE Agency`, `passcode` = `false`, `clientLink` = the doc's live link.
 
 ## Previews board (after every run)
 

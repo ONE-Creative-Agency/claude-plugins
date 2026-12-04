@@ -1,11 +1,11 @@
 ---
 name: preview-new
-description: Start a new ONE client preview in Claude Code — a website, interactive brand guide, dashboard, 3D walkthrough or any other HTML build, online as a private link. Creates the client's private GitHub repo from ONE's template and its linked folder on the user's computer, gives the Studio team access, and sets up the passcode page. Then either builds it in that folder or brings in finished files that already exist, and publishes to staging and the client link. Use when someone says "new client preview", "start a preview for Dalton", "set up a preview", "put this new site online", "put this brand guide online", "share this dashboard with the client", "host this 3D walkthrough", or has finished HTML for a client that has no preview yet.
+description: Start a new ONE client preview or studio page in Claude Code — a website, interactive brand guide, dashboard, 3D walkthrough or any other HTML build, online as a private link; or an instructional or data-driven document, tool or app on studio.oneagency.one (internal studio docs in the shared docs-studio repo, or its own repo for client-facing docs, tools and apps). Creates the client's private GitHub repo from ONE's template and its linked folder on the user's computer, gives the Studio team access, and sets up the passcode page. Then either builds it in that folder or brings in finished files that already exist, and publishes to staging and the client link. Use when someone says "new client preview", "start a preview for Dalton", "set up a preview", "put this new site online", "put this brand guide online", "share this dashboard with the client", "host this 3D walkthrough", or has finished HTML for a client that has no preview yet. Also when someone says "put this doc on studio", "new studio page", "publish this guide for the studio", "add this to the studio docs", "make this how-to a page", "host this tool on studio.oneagency.one", or "a doc for the client".
 ---
 
-# New client preview
+# New client preview or studio page
 
-Read `references/house-rules.md` and `references/commands.md` first.
+Read `references/house-rules.md` and `references/commands.md` first (house-rules → Studio pages for studio pages).
 
 ## 1. Setup check (silent unless something's missing)
 
@@ -15,6 +15,7 @@ Read `references/house-rules.md` and `references/commands.md` first.
 
 Ask one question per box, waiting for each answer (house-rules → Asking the user). Skip anything the user already said.
 
+0. **What is it?** Options: "Client preview (creative work for the client to review)" / "Studio page (a document, guide, data page, tool or app)". The question text explains: "Client previews are for reviewing creative work, on preview.oneagency.one. Studio pages are instructional or data-driven pages, on studio.oneagency.one." Skip it when the request already says which (a website design or brand guide for review is a client preview; a how-to, process, report, rate guide or tool is a studio page). **Studio page:** go to **Studio pages** below.
 1. **Client.** If it isn't clear from the message, offer the likely names (from their words or the folder) and let them type it.
 2. **Where does it come from?**
    - **Build it here:** Claude builds the pages in the new folder, from an approved design or a brief.
@@ -90,3 +91,36 @@ First update the previews board (commands.md → Previews board): create the row
 - **Project folder:** `<repo>`. "Next time, open Claude Code on this folder, make the changes, and say *send it to staging*."
 - Any notes: the Studio team couldn't be added (tell Nicky), or an Adobe Fonts kit still blocked.
 - A custom address like `client.oneagency.one` is Nicky's job.
+
+## Studio pages
+
+Same flow and checks as above, with the studio names, template and links (house-rules → Studio pages, commands.md → Studio pages).
+
+### S1. Which repo?
+
+Ask in a question box: "Where does it go?" Options:
+- "Studio docs (internal, no passcode) (Recommended)": the shared `docs-studio` repo, for studio how-tos, processes and reference. Link: `studio.oneagency.one/docs/<doc-name>/`.
+- "Its own repo (client-facing doc, tool or app)": a new `<name>-studio` repo, usually with a passcode. Link: `studio.oneagency.one/<name>/`.
+
+Recommend "Its own repo" instead when it's for a client, it's a tool or app with its own data, or it holds anything confidential (rates, salaries, client figures): `docs-studio` has no passcode.
+
+### S2. Studio docs (`docs-studio`)
+
+1. Get the repo (commands.md → Studio pages → Get the shared docs repo), and list the docs already in it.
+2. **Title and doc name.** Propose the folder name from the title in one question box (your suggestion, one alternative), e.g. "Traffic process" → `traffic-process`. If it's taken, ask whether they meant to update that doc (switch to **preview-update**) or want another name.
+3. **Where does it come from?** As in step 2.2 (build it here, a claude.ai artifact link, or files on this computer). The files go in `site/<doc-name>/`, never over `site/` (commands.md → Studio pages → A new doc).
+   - **Build it here:** build it in `site/<doc-name>/` in this session. If it's a long build, suggest a Claude Code session on the `docs-studio` folder and stop, as in step 4.
+4. Add it to the list of docs in `site/index.html`.
+5. No passcode, no branding, no credit question.
+6. Checks (step 7.1), then **staging**: get onto staging (preview-update Job A step 2), commit `Docs: <Title>`, push, watch, and give the check link.
+7. **Publish** when they say it's good: show what's on staging that main doesn't have (commands.md → Studio pages → Shared staging), confirm "This puts it live at https://studio.oneagency.one/docs/<doc-name>/. Go ahead?", publish staging to main, watch, and check the link answers.
+8. Wrap up: update the previews board (one row per doc), then give the doc's link, the docs list link `https://studio.oneagency.one/docs/`, and "Next time, say *update the <title> studio doc*." No job folder copy.
+
+### S3. Its own repo (`<name>-studio`)
+
+Follow steps 2–9 above with these changes:
+- **Step 2:** ask **Client** (or "ONE Agency" for an internal tool), **Where does it come from?**, **Passcode page?** (recommend yes if a client gets it, no for an internal tool) and **Credit line** ("Prepared by ONE Agency" / "No credit"; no Small Circle domain). Names: repo `<short-name>-studio`, which **must end in `-studio`**; site `one-<short-name>-studio`; link `https://studio.oneagency.one/<short-name>/`.
+- **Step 3:** create from `studio-template` and give the Studio team Write (commands.md → Studio pages). In `preview.json` fill `client`, `siteId`, `passcode`, `credit`; never add `domain`.
+- **Steps 5–8:** as for a preview, with `studio.oneagency.one` as the domain. The passcode page message talks about "this page" or "this guide", not "this preview".
+- **Job folder copy:** under `03_Work Files/Studio page/`.
+- **Wrap up:** the board row's `kind` is `Studio doc`, `Tool` or `App`; give the `studio.oneagency.one` link.
