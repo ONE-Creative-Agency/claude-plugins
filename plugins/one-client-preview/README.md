@@ -1,11 +1,16 @@
 # ONE client preview (Claude Code plugin)
 
-Lets ONE studio staff build client work (websites, brand guides, dashboards, 3D walkthroughs) in a linked project folder and put them online as private previews.
+Lets ONE studio staff build client work (websites, brand guides, dashboards, 3D walkthroughs) in a linked project folder and put them online as private previews, and publish studio pages (instructional or data-driven docs, tools and apps) on `studio.oneagency.one`.
 
 ## Skills
 - **preview-setup**: once per computer. Installs the GitHub CLI, logs in to GitHub, checks ONE-Creative-Agency and the Studio team, and sets the preview folder.
 - **preview-new**: a new client preview. Creates the repo from `ONE-Creative-Agency/preview-template` with its linked folder, gives the Studio team access, and sets up the passcode page. Then the site is built in the folder, brought in from finished files, or taken from a claude.ai artifact link (HTML artifact or Claude Design canvas).
-- **preview-update**: "send it to staging", "publish to the client", bringing in files made elsewhere, passcode changes.
+- **preview-update**: "send it to staging", "publish to the client", bringing in files made elsewhere, passcode changes. Works for studio pages too.
+
+## Studio pages
+- **`docs-studio`** (one shared repo, no passcode): internal studio documentation. Each doc is a folder in `site/`, live at `https://studio.oneagency.one/docs/<doc-name>/`; the list of docs is `https://studio.oneagency.one/docs/`.
+- **`<name>-studio`** (one repo each, from `ONE-Creative-Agency/studio-template`): docs that go to a client, or published tools and apps. Live at `https://studio.oneagency.one/<name>/`, usually behind a passcode.
+- Publishing is keyless to the Firebase project `one-studio-pages` (only `-studio` repos can deploy there). The preview router serves `studio.oneagency.one` from that project only.
 
 ## Needs
 - Claude Code (desktop app Code tab or terminal). On Windows it brings Git with it.

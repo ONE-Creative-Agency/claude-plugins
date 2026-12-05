@@ -1,4 +1,4 @@
-# ONE client previews: how the system works and the house rules
+# ONE client previews and studio pages: how the system works and the house rules
 
 Read this before running any command for a preview task.
 
@@ -15,6 +15,7 @@ GitHub repo ONE-Creative-Agency/<client>-preview
                 │  GitHub Actions "Deploy preview" (about a minute)
                 ▼
 Firebase project one-client-pages  (nobody logs in to Firebase)
+   (studio pages: repo docs-studio or <name>-studio → one-studio-pages)
 ```
 
 - Every preview is its own **private GitHub repo** in the **ONE-Creative-Agency** org, created from the template **ONE-Creative-Agency/preview-template**. The name **must end in `-preview`** (e.g. `dalton-preview`, `dalton-2710-preview`); GitHub refuses to deploy anything else.
@@ -31,16 +32,35 @@ Firebase project one-client-pages  (nobody logs in to Firebase)
 - **Passcode:** it is stored only in the repo secret `PREVIEW_PASSCODE`. Never write it into any file, commit message or `preview.json`. If `passcode` is true and the secret is missing, GitHub stops instead of publishing the site unlocked. Updates with the same passcode don't make visitors re-enter it; a new passcode does.
 - **Access:** studio staff are in the GitHub team **Studio**, which gets Write on every preview repo. The creator of a repo is its admin, and only admins can set the passcode.
 
+## Studio pages (studio.oneagency.one)
+
+Studio pages are **instructional or data-driven documents, tools and small apps**, as opposed to previews of creative work. Same machinery, different home:
+
+| | Client preview | Studio page |
+|---|---|---|
+| Repo | `<name>-preview` | `docs-studio` (shared) or `<name>-studio` |
+| Template | `preview-template` | `studio-template` |
+| Firebase project | `one-client-pages` | `one-studio-pages` |
+| Site ID | `one-<slug>-preview` | `one-<slug>-studio` |
+| Live link (main) | `https://preview.oneagency.one/<slug>/` | `https://studio.oneagency.one/<slug>/` |
+| Passcode | usually yes | internal docs: never; client-facing: usually yes |
+
+- **`docs-studio`** is **one shared repo for internal studio documentation** (how-tos, processes, reference). No passcode, ever. Each doc is its own folder: `site/<doc-name>/index.html` is `https://studio.oneagency.one/docs/<doc-name>/`. `site/index.html` is the list of docs: add a line for every new doc between the `DOCS:START` and `DOCS:END` comments, using the same markup as the other lines. Never change another doc's folder unless the user asks.
+- **`<name>-studio`** is **its own repo**, for documentation that goes to a client, or a published tool or app. Passcode recommended when a client gets it.
+- Studio pages have no Small Circle domain and no `domain` field in `preview.json`.
+- Everywhere these instructions say **client link** or **preview**, a studio page's live link on studio.oneagency.one and its repo apply instead. Pushing to `main` changes the live link, so the same "confirm first" rule holds.
+- No link is real security. A page without a passcode can be opened by anyone who has or guesses its link, so anything confidential (rates, salaries, client data) needs its own repo with a passcode, not `docs-studio`.
+
 ## House rules (non-negotiable)
 
 1. **Run commands with Claude Code's own Bash tool** on the user's computer. On Windows this is Git Bash, so use the bash commands in `commands.md`; switch to PowerShell only where it says so.
 2. **Confirm before anything the client will see**, which means any push to `main`. Say plainly "This updates the client link `https://<domain>/<slug>/`" and wait for a clear yes in the chat.
 3. **Never** force-push, reset hard, delete a repo, delete a branch on GitHub, delete a Firebase site, or change repo settings other than setting the `PREVIEW_PASSCODE` secret and adding the Studio team to a new preview. If one of these is needed, tell the user to ask Nicky.
 4. **Never run Firebase commands locally.** Publishing happens only on GitHub.
-5. **Only touch repos in ONE-Creative-Agency whose name ends in `-preview`.** Never edit `tools/` or `.github/` in them, except for refreshing `tools/build.js` from the template (commands.md → Keep the publishing tools current).
+5. **Only touch repos in ONE-Creative-Agency whose name ends in `-preview` or `-studio`** (`docs-studio` included). Never edit `tools/` or `.github/` in them, except for refreshing `tools/build.js` from the matching template (commands.md → Keep the publishing tools current).
 6. Keep command output out of the chat. Summarise it in a line.
 7. When something fails, quote the one line of the error that matters, say what it means in plain words, and say who fixes it (the user, or Nicky). Don't retry the same failing command more than once.
-8. **Job folders on the NAS are read-only except for one thing:** after a publish to the client link, add a new dated copy of the site under `03_Work Files/Website preview/`. Never delete, move or overwrite anything there. Never put the project folder itself on the NAS or in a synced folder.
+8. **Job folders on the NAS are read-only except for one thing:** after a publish to the client link, add a new dated copy of the site under `03_Work Files/Website preview/` (`03_Work Files/Studio page/` for a `<name>-studio` repo; never for `docs-studio`, which has no job). Never delete, move or overwrite anything there. Never put the project folder itself on the NAS or in a synced folder.
 9. **After every publish to the client link, give the Adobe Fonts reminder** if the site uses Adobe Fonts (commands.md → Adobe Fonts reminder). Never skip it, even when the check passed.
 10. Explain in plain language. The person is a designer, not a developer. Introduce each technical word once ("a branch is a separate line of work in the repo").
 
@@ -55,4 +75,4 @@ Firebase project one-client-pages  (nobody logs in to Firebase)
 
 ## Who to ask
 
-Nicky (Head of Operations) owns the GitHub org, Firebase and these settings. Send people to him for: org invites, joining the Studio team, access to a preview the Studio team isn't on, passcode changes on a repo they didn't create, custom domains (e.g. `client.oneagency.one`), deleting previews.
+Nicky (Head of Operations) owns the GitHub org, Firebase and these settings. Send people to him for: org invites, joining the Studio team, access to a preview the Studio team isn't on, passcode changes on a repo they didn't create, custom domains (e.g. `client.oneagency.one`), deleting previews or studio pages.
