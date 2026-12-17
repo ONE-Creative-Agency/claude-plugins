@@ -19,7 +19,7 @@ One question per box (house-rules → Asking the user), skipping anything alread
 2. **Languages.** Options like "English only", "English and Arabic (Recommended for UAE clients)", "Another set". Arabic, Hebrew, Urdu and Farsi read right to left; say the layout handles that, and that the RTL styling is checked in site-build.
 3. **Where the design comes from** (for site-build later; just note it): the client's `-preview` repo (offer the matching ones), Astro source from a developer, or HTML files on this computer.
 
-Then propose the repo name in a question box (your suggestion, one alternative): `<short-client>-site`, lowercase with hyphens, **must end in `-site`**, at most 40 characters (it also becomes the Cloudflare worker name and the check link `https://<repo>-staging.one-agency.workers.dev`). Check it isn't taken (commands.md → List client sites). If it is, ask whether they meant to work on that one (switch to **site-update**).
+Then propose the repo name in a question box (your suggestion, one alternative): `<short-client>-site`, lowercase with hyphens, **must end in `-site`**, at most 40 characters (it also becomes the Cloudflare worker name, and without `-site` the check link `https://<client>.studioreview.page`). Check it isn't taken (commands.md → List client sites). If it is, ask whether they meant to work on that one (switch to **site-update**).
 
 ## 3. Create the project
 
@@ -33,7 +33,7 @@ Say: "I'm creating a private project for <client> on GitHub, from ONE's site tem
 
 1. Create the project in ONE's Sanity organisation, check the `production` dataset is public, and add the CORS addresses (commands.md → Sanity). If the Sanity tools aren't available, put "create the Sanity project" on Nicky's handover and stop after step 5 with the folder ready.
 2. Fill in `site.config.js`: `name` (client name per language; ask for the native spelling if it differs, e.g. Arabic), `worker` (the repo name), `sanity.projectId`, `languages` (uncomment or add entries; the first is the default and has no URL prefix).
-3. Set the same worker name in `wrangler.jsonc`: `"name": "<repo>"` and the staging env `"name": "<repo>-staging"`.
+3. Set the same worker name in `wrangler.jsonc`: `"name": "<repo>"` and the staging env `"name": "<repo>-staging"`. In the staging env set the check link: `"routes": [{ "pattern": "<client>.studioreview.page", "custom_domain": true }]` (commands.md → Client review → Staging address).
 4. Create and publish the starter content from `sanity/starter-content.ndjson`, replacing "Client name" and "Client" with the client's name. For each extra language, copy every document with `-<lang>` ids and `"language": "<lang>"` (keep the English words for now; site-build translates), and create the `translation-metadata-page-<name>` links.
 5. Run the shared-files refresh once (commands.md → Shared files). It records the template version in `.one/template-version`.
 6. Set up rebuild on publish: `node .one/sanity-webhook.mjs` (commands.md → Rebuild on publish; the first time on this computer, the user logs in to Sanity in the browser).
@@ -62,6 +62,6 @@ Commit ("<Client>: new site from ONE's template") on a new `staging` branch and 
 First update the sites board (commands.md → Sites board): create the row with `stage: "building"`, the check link once staging has deployed, Nicky's handover items under `waiting`, and `next` set to running site-build from the design.
 
 - **Repo / folder:** `<repo>`. "Next, open Claude Code on this folder and say **build the site from the design** (site-build)."
-- **Check link:** `https://<repo>-staging.one-agency.workers.dev` (or "after Nicky's step 1").
+- **Check link:** `https://<client>.studioreview.page` (or "after Nicky's step 1").
 - **Editor:** `<check link>/admin`, the Sanity login.
 - **Waiting on Nicky:** the handover list.
