@@ -16,7 +16,7 @@ Takes an approved client design to a live production website, and keeps it runni
 - ONE's SEO reports (`ONE-Creative-Agency/one-seo-reports`): free sources only, keys set once by Nicky (see its README).
 
 ## Addresses
-- `staging` → `https://<client>.studioreview.page`, where `<client>` is the repo name without `-site` (studio check link, never indexed; also the client's review link before launch, behind a passcode page)
+- `staging` → `https://<repo>.studioreview.page` (studio check link, never indexed; also the client's review link before launch, behind a passcode page)
 - `main` → the live site: `https://<repo>.one-agency.workers.dev`, then the client's domain after launch
 
 Every run updates ONE's **Client sites** page (https://claude.ai/artifact/UyvSwmAJGgrgkt3WJeNa86): stage, links, what each site waits on and the next prompt. Its **SEO** tab shows each site's monthly report and the three things to fix next. Designers need edit access to that page.
