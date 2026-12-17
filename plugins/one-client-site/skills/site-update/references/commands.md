@@ -128,7 +128,9 @@ The values travel through stdin, never as command arguments, so they don't show 
 
 Before launch the staging link is also the client's review link. With the `STAGING_PASSCODE` secret in the repo's `staging` environment, the deploy switches on a passcode page (ONE's shared Worker) on every page of the staging link, `/admin` included. Visitors stay signed in for 30 days; a new passcode signs everyone out. The live site never has it.
 
-**Staging assets block** in `wrangler.jsonc` (`env.staging`, after `"routes": []`), so every page passes through the Worker on staging. Sites made before ONE's template had it need it added once; without it the deploy stops with an error rather than publishing unlocked:
+**Staging address** in `wrangler.jsonc` (`env.staging`): `"routes": [{ "pattern": "<repo>.studioreview.page", "custom_domain": true }]`. The deploy then creates the address on ONE's `studioreview.page` domain in Cloudflare; nothing else to set. Sites made with `"routes": []` there get it added once, then a push to staging.
+
+**Staging assets block** in `wrangler.jsonc` (`env.staging`, after `"routes"`), so every page passes through the Worker on staging. Sites made before ONE's template had it need it added once; without it the deploy stops with an error rather than publishing unlocked:
 ```
       "assets": {
         "directory": "./dist",
@@ -161,7 +163,7 @@ Use the Sanity connector's tools (`create_project`, `list_datasets`, `create_dat
 |---|---|
 | New project | `create_project` in organisation `oubftl5le`, named "<Client> website". Never in a personal organisation. |
 | Dataset | `production`, **public** read. Create it with `create_dataset` if `list_datasets` doesn't show it. |
-| Allowed web addresses (CORS, with credentials) | `http://localhost:4321`, `https://<repo>-staging.one-agency.workers.dev`, `https://<repo>.one-agency.workers.dev`; at launch the real domain and `www.` |
+| Allowed web addresses (CORS, with credentials) | `http://localhost:4321`, `https://<repo>.studioreview.page`, `https://<repo>-staging.one-agency.workers.dev`, `https://<repo>.one-agency.workers.dev`; at launch the real domain and `www.` |
 | Starter content | create each document in the repo's `sanity/starter-content.ndjson` (one JSON per line) with `create_documents`, then `publish_documents` |
 | Photos | `dataset_assets_upload_from_url` (e.g. from the preview's staging link), wait with `assets_upload_status`, then reference as `{"_type":"image","asset":{"_type":"reference","_ref":"<asset id>"},"alt":"…"}` |
 | Translation link (multi-language) | a `translation.metadata` document, id `translation-metadata-page-<name>`: `{"schemaTypes":["page"],"translations":[{"_key":"en","_type":"internationalizedArrayReferenceValue","language":"en","value":{"_type":"reference","_ref":"page-<name>-en","_weak":true}}, …one per language]}` |
@@ -204,7 +206,7 @@ ONE's **Client sites** page (`https://claude.ai/artifact/UyvSwmAJGgrgkt3WJeNa86`
 | `languages` | e.g. `["English", "Arabic"]`, main language first |
 | `contact` | where the contact form goes, or `""` |
 | `design` | where the approved design is, in a few words |
-| `checkLink` | `https://<repo>-staging.one-agency.workers.dev` once staging has deployed, else `""` |
+| `checkLink` | `https://<repo>.studioreview.page` once staging has deployed, else `""` |
 | `liveUrl` | the live address once launched, else `""` |
 | `waiting` | what's open, at most five: `[{"who": "Nicky" \| "Client" \| "Designer", "what": "<short line>"}]`; remove items that are done |
 | `next` | `{"label": "<the next step, one line>", "prompt": "<the exact text to paste into Claude Code to do it>"}` |
