@@ -250,11 +250,12 @@ What changes for `docs-studio` and `<name>-studio` repos (house-rules → Studio
 
 ## Previews board (after every run)
 
-ONE's **Client previews** page (`https://claude.ai/artifact/2XVGfEHjJf4D2n55K8m63W`) shows every preview, its stage, its links and what it waits on. Update the preview's row at the end of every preview-new and preview-update run that changed something (a new preview, a push to staging, a publish, a passcode change), before the wrap-up message.
+ONE's **Sites and previews** board on the studio docs shows every preview, its stage, its links and what it waits on. Update the preview's row at the end of every preview-new and preview-update run that changed something (a new preview, a push to staging, a publish, a passcode change), before the wrap-up message.
 
-- **Tool:** `ArtifactData` (if it isn't loaded, load it with ToolSearch `select:ArtifactData`). `url` is the page above, `collection` is `previews`, `doc_id` is the repo name.
-- **Read first:** `action: "get"`. If it exists, write with `action: "update"` and `if_version` set to the version you read (only the fields that changed). If it doesn't (a preview made before the board), create it with `action: "set"` and every field below.
-- **Can't update** (the tool isn't available, or the write is refused because this person can't edit the page): say so in one line in the wrap-up ("The previews board wasn't updated: ask Nicky for edit access to the Client previews page") and carry on. Never a reason to stop.
+- **Where:** one JSON file per row in the private repo `ONE-Creative-Agency/docs-studio`, at `src/data/boards/previews/<doc_id>.json`, where `<doc_id>` is the repo name unless said otherwise. They show on the studio docs at `https://studio.oneagency.one/docs/work/` about a minute after each write, and Ask ONE and search read them too. Board files are status, not docs: write them straight to `main`, no staging and no yes needed.
+- **Read first:** `gh api repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/previews/<doc_id>.json --jq .sha` and `gh api repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/previews/<doc_id>.json -H "Accept: application/vnd.github.raw"` (the sha and the current JSON). A 404 means no row yet.
+- **Write:** change only the fields that changed (every field for a new row), save the whole JSON as `<scratchpad>/board.json`, then `gh api -X PUT repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/previews/<doc_id>.json -f message="Board: <doc_id>, <stage>" -f content="$(base64 < "<scratchpad>/board.json" | tr -d '\n')" -f sha=<the sha you read>` (leave out `-f sha=` for a new row). A 409 or 422 means someone wrote it in between: read again and redo once.
+- **Can't update** (403 or 404 on the repo itself: this person can't write to docs-studio): say so in one line in the wrap-up ("The previews board wasn't updated: ask Nicky for write access to docs-studio") and carry on. Never a reason to stop.
 - **Never** put the passcode, keys, tokens or client messages on the board. Everyone at ONE with access can read it.
 
 | Field | What |
