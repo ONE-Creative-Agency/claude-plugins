@@ -9,6 +9,7 @@
 | `one-client-preview` | Client previews (websites, brand guides, dashboards, 3D walkthroughs): first-time setup, new preview, send to staging, publish to the client link, passcode page. |
 | `one-client-site` | Client production websites (Astro + Sanity + Cloudflare): new site from `ONE-Creative-Agency/site-template`, build from the design, launch, updates. |
 | `threejs` | Current three.js knowledge for 3D work (r186, React Three Fiber, glTF optimisation). Copied from cloudai-x/threejs-skills, MIT. |
+| `modern-web-guidance` | Google Chrome's modern web platform guidance for coding agents (current CSS, HTML and browser APIs instead of legacy patterns). Referenced from GoogleChrome/modern-web-guidance, not copied, so it follows Google's updates. Runs through `npx`, so it needs Node. |
 
 Studio how-to: https://claude.ai/artifact/HvFBWRbBwt2SjyZcAC7wvK
 

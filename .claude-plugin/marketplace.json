@@ -23,6 +23,15 @@
       "source": "./plugins/threejs",
       "description": "Current three.js knowledge for 3D work: scenes, materials, lighting, shaders, post-processing, React Three Fiber, glTF optimisation. From cloudai-x/threejs-skills (MIT).",
       "homepage": "https://github.com/cloudai-x/threejs-skills"
+    },
+    {
+      "name": "modern-web-guidance",
+      "source": {
+        "source": "github",
+        "repo": "GoogleChrome/modern-web-guidance"
+      },
+      "description": "Google Chrome's modern web platform guidance for coding agents: steers away from legacy patterns toward current CSS, HTML and browser APIs. Referenced from GoogleChrome/modern-web-guidance (Apache-2.0), not copied.",
+      "homepage": "https://github.com/GoogleChrome/modern-web-guidance"
     }
   ]
 }
