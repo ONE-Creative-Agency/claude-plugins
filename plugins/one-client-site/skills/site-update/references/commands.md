@@ -189,11 +189,12 @@ Cloudflare refuses any single file over 25 MB. Before pushing: `cd "<repo>" && f
 
 ## Sites board (after every run)
 
-ONE's **Client sites** page (`https://claude.ai/artifact/UyvSwmAJGgrgkt3WJeNa86`) shows every client site, its stage and what it waits on. Update the site's row at the end of every site-new, site-build, site-launch and site-update run, before the wrap-up message.
+ONE's **Sites and previews** board on the studio docs shows every client site, its stage and what it waits on. Update the site's row at the end of every site-new, site-build, site-launch and site-update run, before the wrap-up message.
 
-- **Tool:** `ArtifactData` (if it isn't loaded, load it with ToolSearch `select:ArtifactData`). `url` is the page above, `collection` is `sites`, `doc_id` is the repo name.
-- **Read first:** `action: "get"`. If it exists, write with `action: "update"` and `if_version` set to the version you read (only the fields that changed). If it doesn't, create it with `action: "set"` and every field below.
-- **Can't update** (the tool isn't available, or the write is refused because this person can't edit the page): say so in one line in the wrap-up ("The sites board wasn't updated: ask Nicky for edit access to the Client sites page") and carry on. Never a reason to stop.
+- **Where:** one JSON file per row in the private repo `ONE-Creative-Agency/docs-studio`, at `src/data/boards/sites/<doc_id>.json`, where `<doc_id>` is the repo name unless said otherwise. They show on the studio docs at `https://studio.oneagency.one/docs/work/` about a minute after each write, and Ask ONE and search read them too. Board files are status, not docs: write them straight to `main`, no staging and no yes needed.
+- **Read first:** `gh api repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/sites/<doc_id>.json --jq .sha` and `gh api repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/sites/<doc_id>.json -H "Accept: application/vnd.github.raw"` (the sha and the current JSON). A 404 means no row yet.
+- **Write:** change only the fields that changed (every field for a new row), save the whole JSON as `<scratchpad>/board.json`, then `gh api -X PUT repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/sites/<doc_id>.json -f message="Board: <doc_id>, <stage>" -f content="$(base64 < "<scratchpad>/board.json" | tr -d '\n')" -f sha=<the sha you read>` (leave out `-f sha=` for a new row). A 409 or 422 means someone wrote it in between: read again and redo once.
+- **Can't update** (403 or 404 on the repo itself: this person can't write to docs-studio): say so in one line in the wrap-up ("The sites board wasn't updated: ask Nicky for write access to docs-studio") and carry on. Never a reason to stop.
 - **Never** put keys, tokens, passwords or client messages on the board. Everyone at ONE with access can read it.
 
 | Field | What |
@@ -226,7 +227,7 @@ ONE's monthly SEO reports live in the private repo `ONE-Creative-Agency/one-seo-
 - **Put it on the board:** `node board-doc.mjs <repo> > "<scratchpad>/seo-<repo>.json"`, then add two things before writing it:
   - `fixes`: the three changes that would help most, in order, each `{"title": "<what to do, one sentence>", "why": "<the evidence from the report, with numbers>", "who": "<Designer | Nicky | Client | site-launch | in Sanity>"}`. Base them only on the report (audit issues, falling clicks or positions, slow pages, searches with many impressions but few clicks, pages that rank 5 to 20). Never invent search volumes or rankings the report doesn't have.
   - `note`: one line of context, or `""`.
-  Then write it to the SEO tab: `ArtifactData`, page `https://claude.ai/artifact/UyvSwmAJGgrgkt3WJeNa86`, `collection` `seo`, `doc_id` = repo. Read it first (`get`); replace it with `set` and `if_version`, or create it with `set`. If the write is refused, say so in one line in the wrap-up.
+  Then write it to the board the same way as a site row (Sites board, above), at `src/data/boards/seo/<repo>.json`: read the sha, replace the whole file, or create it. If the write is refused, say so in one line in the wrap-up.
 
 **Search Console and Bing access, per site** (Nicky's part; Claude writes the handover):
 - **ONE sets it up:** a Search Console Domain property `sc-domain:<domain>`, verified with a DNS TXT record (easiest when the domain is on ONE's Cloudflare). Add the service account (its email is in the one-seo-reports README) as a **Restricted** user. In Bing Webmaster Tools, **Import from Google Search Console**. Submit `https://<domain>/sitemap-index.xml` in both.
