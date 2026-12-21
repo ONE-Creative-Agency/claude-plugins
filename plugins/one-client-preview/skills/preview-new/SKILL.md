@@ -22,7 +22,7 @@ Ask one question per box, waiting for each answer (house-rules → Asking the us
    - **A claude.ai artifact link:** an HTML artifact, or a Claude Design canvas. Ask for the link next.
    - **Files on this computer:** a folder or zip, e.g. from an earlier chat. Next, offer the folders you find with an `index.html` (Downloads, Desktop, Documents, the NAS job folder if they mention one), and let them paste a path. It must be the **whole site** (`index.html` plus all images, styles and scripts). If it's only changed files, stop: a new preview needs the complete site.
 3. **Passcode page?** Options: "Yes, passcode page (Recommended)" / "No, open link". The question text explains: "With a passcode, people see a page in the client's branding and must enter a code first. It's light gatekeeping, not real security."
-4. **Credit line** on the passcode page: "Prepared by ONE Agency" / "Prepared by Small Circle" / "No credit". The credit also picks the client link's domain: **Small Circle → `solo.smallcircle.dev`**, otherwise `preview.oneagency.one`. Say which in one line.
+4. **Credit line** on the passcode page: "Prepared by ONE Agency" / "Prepared by Small Circle" / "No credit". The credit also picks the client link's domain: **Small Circle → `solo.smallcircle.dev`**, otherwise `preview.oneagency.one`. Say which in one line. If the user wants the preview on its own address instead (`<slug>.studioreview.page`, or `<slug>.review.smallcirclegroup.com` for Small Circle), note it for the wrap-up (commands.md → Client link → Subdomain links).
 
 Then propose the names in one question box (options: your suggestion, and one alternative), and confirm:
 - **Repo:** `<short-client>-preview`, lowercase with hyphens. It **must end in `-preview`**. If the user suggests a name that doesn't, explain and propose one that does (e.g. `dalton-preview-27-10` → `dalton-2710-preview`).
@@ -86,6 +86,7 @@ Changes requested: make them in `site/`, commit, push staging again, and send th
 First update the previews board (commands.md → Previews board): create the row with every field. `stage` is `building` if you stopped to build in a new session, `staging` after the staging push, `published` after the client publish. Set `next` to what comes after (build it and send it to staging, check and publish, or the next round).
 
 - **Client link:** https://<domain>/<slug>/ (commands.md → Client link). Send it to the client, and send the passcode separately.
+- **Subdomain link** (if asked for): `https://<slug>.studioreview.page/`, or `https://<slug>.review.smallcirclegroup.com/` for Small Circle work once Nicky has added it (commands.md → Subdomain links).
 - **Staging link:** studio only, expires 30 days after the last staging push.
 - **Job folder copy:** where the published site was saved under `03_Work Files`.
 - **Project folder:** `<repo>`. "Next time, open Claude Code on this folder, make the changes, and say *send it to staging*."

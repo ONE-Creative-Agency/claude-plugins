@@ -57,6 +57,21 @@ Clients get `https://<domain>/<slug>/` (with the trailing slash). ONE's router s
 - **Paths inside the site must be relative** (`assets/logo.png`, `about.html`), not starting with `/`. The router catches most `/…` paths, but relative is what to write. Check before pushing: `cd "<repo>" && grep -rnoE '(src|href|action)="/[^/"][^"]*"' site --include=*.html | head -20`. If anything is listed, change it to a relative path, or tell the user and carry on.
 - Files over 25 MB (3D models, video) load straight from `web.app`. That's expected and invisible to the client.
 
+### Subdomain links
+
+Every preview can also be given as its own address, one subdomain per preview. ONE's Cloudflare Worker `preview-subdomains` serves `https://one-<slug>-preview.web.app` at these addresses; nothing to set up per preview except where it says so.
+
+| Address | Shows | Per-preview setup |
+|---|---|---|
+| `https://<slug>.studioreview.page/` | every preview | none |
+| `https://<slug>.review.smallcirclegroup.com/` | only previews with `"domain": "solo.smallcircle.dev"` (Small Circle work) | Small Circle's DNS needs a CNAME `<slug>.review` → `sites.studioreview.page` (unless it has a wildcard `*.review`), and Nicky adds `<slug>.review.smallcirclegroup.com` as a custom hostname in Cloudflare (zone `studioreview.page` → SSL/TLS → Custom Hostnames) |
+
+- Only siteIds of the form `one-<slug>-preview` get a subdomain. Other siteIds (`cch-dashboard-expanded`) use the `<domain>/<slug>/` link.
+- The passcode page, staging rules and Adobe Fonts work the same. For Adobe Fonts, add `*.studioreview.page` and `*.review.smallcirclegroup.com` to the kit's domains once.
+- Offer the subdomain link when the user asks for one, or for Small Circle work where they want the smallcirclegroup.com address. The `<domain>/<slug>/` link keeps working either way.
+- Check it answers: `curl -s -o /dev/null -w '%{http_code}' https://<slug>.studioreview.page/` (`200` = good, `404` = not a ONE preview or not marked for that domain).
+- A subdomain already used by a client site's check link (e.g. `dalton.studioreview.page` for `dalton-site`) shows that site instead. Pick a different repo name if they clash.
+
 ## Adobe Fonts reminder (after every publish to the client link)
 
 Every time something is published to the client link, find the Adobe Fonts kits the site uses:
