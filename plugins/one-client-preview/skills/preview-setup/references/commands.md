@@ -64,7 +64,7 @@ Every preview can also be given as its own address, one subdomain per preview. O
 | Address | Shows | Per-preview setup |
 |---|---|---|
 | `https://<slug>.studioreview.page/` | every preview | none |
-| `https://<slug>.smallcirclegroup.com/` | only previews with `"domain": "solo.smallcircle.dev"` (Small Circle work) | Small Circle's DNS needs a CNAME `<slug>` → `sites.studioreview.page`, and Nicky adds `<slug>.smallcirclegroup.com` as a custom hostname in Cloudflare (zone `studioreview.page` → SSL/TLS → Custom Hostnames). Both are Nicky's to arrange |
+| `https://<slug>.smallcirclegroup.com/` | only previews with `"domain": "solo.smallcircle.dev"` (Small Circle work) | `<slug>.smallcirclegroup.com` added as a custom hostname in Cloudflare (zone `studioreview.page` → SSL/TLS → Custom Hostnames, or the Cloudflare connector). Nicky's job: ask him. Small Circle's DNS already has a wildcard CNAME `*` → `sites.studioreview.page`, so nothing is needed on their side |
 
 - A preview shows on a subdomain only once it has been published with the current `tools/build.js` (it writes `_one-preview.json`). An older preview that gives `404` needs one publish to the client link first.
 - Only siteIds of the form `one-<slug>-preview` get a subdomain. Other siteIds (`cch-dashboard-expanded`) use the `<domain>/<slug>/` link.
