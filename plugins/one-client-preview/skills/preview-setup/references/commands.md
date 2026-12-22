@@ -64,11 +64,11 @@ Every preview can also be given as its own address, one subdomain per preview. O
 | Address | Shows | Per-preview setup |
 |---|---|---|
 | `https://<slug>.studioreview.page/` | every preview | none |
-| `https://<slug>.review.smallcirclegroup.com/` | only previews with `"domain": "solo.smallcircle.dev"` (Small Circle work) | Small Circle's DNS needs a CNAME `<slug>.review` → `sites.studioreview.page` (unless it has a wildcard `*.review`), and Nicky adds `<slug>.review.smallcirclegroup.com` as a custom hostname in Cloudflare (zone `studioreview.page` → SSL/TLS → Custom Hostnames) |
+| `https://<slug>.smallcirclegroup.com/` | only previews with `"domain": "solo.smallcircle.dev"` (Small Circle work) | Small Circle's DNS needs a CNAME `<slug>` → `sites.studioreview.page`, and Nicky adds `<slug>.smallcirclegroup.com` as a custom hostname in Cloudflare (zone `studioreview.page` → SSL/TLS → Custom Hostnames). Both are Nicky's to arrange |
 
 - A preview shows on a subdomain only once it has been published with the current `tools/build.js` (it writes `_one-preview.json`). An older preview that gives `404` needs one publish to the client link first.
 - Only siteIds of the form `one-<slug>-preview` get a subdomain. Other siteIds (`cch-dashboard-expanded`) use the `<domain>/<slug>/` link.
-- The passcode page, staging rules and Adobe Fonts work the same. For Adobe Fonts, add `*.studioreview.page` and `*.review.smallcirclegroup.com` to the kit's domains once.
+- The passcode page, staging rules and Adobe Fonts work the same. For Adobe Fonts, add `*.studioreview.page` and `*.smallcirclegroup.com` to the kit's domains once.
 - Offer the subdomain link when the user asks for one, or for Small Circle work where they want the smallcirclegroup.com address. The `<domain>/<slug>/` link keeps working either way.
 - Check it answers: `curl -s -o /dev/null -w '%{http_code}' https://<slug>.studioreview.page/` (`200` = good, `404` = not a ONE preview or not marked for that domain).
 - A subdomain already used by a client site's check link (e.g. `dalton.studioreview.page` for `dalton-site`) shows that site instead. Pick a different repo name if they clash.
