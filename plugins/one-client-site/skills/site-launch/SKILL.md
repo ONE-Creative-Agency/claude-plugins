@@ -64,12 +64,10 @@ The deploy creates the DNS records. Ask Nicky for a redirect rule from the addre
 
 - **Adobe Fonts:** if the site uses a kit (`grep -rhoE 'use\.typekit\.net/[a-z0-9]+\.css' src`), remind the user to add `<domain>` and `www.<domain>` to the kit's web project domains.
 - **Search engines:** once Nicky's step 6 is done, submit `https://<domain>/sitemap-index.xml` in Search Console and Bing (Nicky, or whoever has Full access), and in Search Console use **URL inspection → Request indexing** on the home page.
-- **SEO reports:** update the site in `sites.json` (live `url`, `searchConsole`, `bing`, `cloudflareSiteTag`), push, run the report and put it on the board's SEO tab (commands.md → SEO reports). From now on it updates every month.
+- **SEO reports:** update the site in `sites.json` (live `url`, `searchConsole`, `bing`, `cloudflareSiteTag`), push and run the report (commands.md → SEO reports). From now on a new one is made every month.
 - **Redirects:** open three old addresses from the baseline on the live domain and check they land on the right new pages.
 
 ## 8. Wrap up
-
-First update the sites board (commands.md → Sites board): `stage: "live"` and `liveUrl` after going live; with "Not yet", keep `"staging"` and set `paused` if the client asked to wait. List what still waits on Nicky or the client.
 
 - Live address, editor address (`/admin`), where enquiries go.
 - What's still waiting on Nicky or the client.

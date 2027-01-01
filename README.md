@@ -11,6 +11,4 @@
 | `threejs` | Current three.js knowledge for 3D work (r186, React Three Fiber, glTF optimisation). Copied from cloudai-x/threejs-skills, MIT. |
 | `modern-web-guidance` | Google Chrome's modern web platform guidance for coding agents (current CSS, HTML and browser APIs instead of legacy patterns). Referenced from GoogleChrome/modern-web-guidance, not copied, so it follows Google's updates. Runs through `npx`, so it needs Node. |
 
-Studio how-to: https://claude.ai/artifact/HvFBWRbBwt2SjyZcAC7wvK
-
 Owner: Nicky.

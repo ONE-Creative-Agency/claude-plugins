@@ -1,17 +1,16 @@
 ---
 name: preview-update
-description: Publish work on an existing ONE client preview (a website, brand guide, dashboard, 3D walkthrough or other HTML build) or studio page (a doc in the shared docs-studio repo, or a <name>-studio doc, tool or app on studio.oneagency.one) from Claude Code. Sends what changed in the client's folder to the studio-only staging link, publishes staging to the client link, brings in files made elsewhere, opens a preview's folder to work on, or changes the passcode. Use when someone says "send it to staging", "put this on staging", "let me see it online", "publish to the client", "publish staging", "update the Dalton preview", "here's R17 for Dalton", "work on the Dalton preview", or "change the passcode". Also "update the onboarding studio doc", "publish the studio doc", "change the traffic process page", or "send the studio page to staging".
+description: Publish work on an existing ONE client preview (a website, brand guide, dashboard, 3D walkthrough or other HTML build) or studio page (a <name>-studio document, tool or app on studio.oneagency.one) from Claude Code. Sends what changed in the client's folder to the studio-only staging link, publishes staging to the client link, brings in files made elsewhere, opens a preview's folder to work on, or changes the passcode. Use when someone says "send it to staging", "put this on staging", "let me see it online", "publish to the client", "publish staging", "update the Dalton preview", "here's R17 for Dalton", "work on the Dalton preview", or "change the passcode". Also "send the studio page to staging".
 ---
 
 # Send to staging, publish, and other updates
 
-Read `references/house-rules.md` and `references/commands.md` first. For a studio page (`docs-studio` or a `-studio` repo), also read house-rules → Studio pages and commands.md → Studio pages: same jobs, with the studio template, links and rules.
+Read `references/house-rules.md` and `references/commands.md` first. For a studio page (a `-studio` repo), also read house-rules → Studio pages and commands.md → Studio pages: same jobs, with the studio template, links and rules.
 
 ## 1. Which preview?
 
 - **Session opened on a preview folder** (the working folder has `preview.json` and a `.git` folder): that's the preview. Read `preview.json` for the client and `siteId`.
-- **Otherwise:** match the client the user named against the org's `-preview` repos, or a studio page against the `-studio` repos and the docs in `docs-studio`. If the repo isn't in `<base>`, clone it, saying "I'm making a linked copy of the <client> project on your computer." If no repo fits, switch to **preview-new**.
-- **`docs-studio`:** work out which doc (`site/<doc-name>/`) the change is for; if it isn't clear, offer the docs as options in a question box. Change only that doc's folder (and its line in `site/index.html` if the title changes). A brand-new doc is **preview-new** → Studio pages.
+- **Otherwise:** match the client the user named against the org's `-preview` repos, or a studio page against the `-studio` repos. If the repo isn't in `<base>`, clone it, saying "I'm making a linked copy of the <client> project on your computer." If no repo fits, switch to **preview-new**.
 - Check access: `permissions.push` must be true. If not: "You don't have access to update <repo> yet. Ask Nicky to add you to the Studio team, or to add the Studio team to this preview." (`admin` is only needed for passcode changes.)
 - If the user is mainly going to keep building, tell them once: "For the smoothest work on this site, open a Claude Code session on `<repo>`."
 
@@ -45,7 +44,7 @@ When the user just says "update the <client> preview" without saying how, ask in
 
 ## Job B: publish staging to the client
 
-1. `git fetch origin`, and show what will be published: `git log --oneline origin/main..origin/staging`. If it's empty, say staging already matches the client link. In `docs-studio`, staging is shared: if the list holds other people's docs, name them and ask before publishing them too.
+1. `git fetch origin`, and show what will be published: `git log --oneline origin/main..origin/staging`. If it's empty, say staging already matches the client link.
 2. If there are uncommitted edits, ask whether they're meant to be in this publish. If yes, do Job A first and have them check the staging link.
 3. Run the Adobe Fonts check (commands.md); if a kit is blocked, ask its publishing question first.
 4. Confirm: "This updates the client link https://<domain>/<slug>/ with: <commit labels>. Go ahead?"
@@ -73,7 +72,7 @@ When the user just says "update the <client> preview" without saying how, ask in
 
 ## Job E: copy the published site to the job folder
 
-Never for `docs-studio`. For a `<name>-studio` repo the copy goes under `03_Work Files/Studio page/`.
+For a `<name>-studio` repo the copy goes under `03_Work Files/Studio page/`.
 
 After every successful publish to the client link (never after staging):
 1. Read the saved job folder (commands.md → Copy to the job folder). If none is saved, ask: "Where's the <client> job folder on the NAS? Paste the path." Help them copy it: Windows, Shift + right-click the folder → **Copy as path** (e.g. `Z:\Clients\Dalton Foundry\DF26012 Website`); Mac, select the folder in Finder, then Option + right-click → **Copy … as Pathname** (e.g. `/Volumes/Clients/Dalton Foundry/DF26012 Website`), or drag the folder into the chat. Check that its `03_Work Files` folder exists. If it doesn't, show what is there and ask; don't create `03_Work Files` without a yes. Save the path for this project.
@@ -82,10 +81,4 @@ After every successful publish to the client link (never after staging):
 
 ## Wrap up
 
-First update the previews board (commands.md → Previews board), only if something changed:
-- **Job A or C:** `stage: "staging"`, `round`, `checkLink`, `checkLinkExpires`, `designer`, and `next` set to publishing to the client.
-- **Job B:** `stage: "published"`, `clientLink`, remove waiting items the publish settled, and `next` set to the next round.
-- **Job D:** `updated` only (never the passcode).
-- The user says a preview is finished or replaced by a newer one: `stage: "archived"`.
-
-Then two to four lines: what changed, which link(s) it's on, and whether staging has anything the client link doesn't. For studio pages the link is on `studio.oneagency.one` (commands.md → Studio pages); in `docs-studio`, update the doc's own board row.
+Two to four lines: what changed, which link(s) it's on, and whether staging has anything the client link doesn't. For studio pages the link is on `studio.oneagency.one` (commands.md → Studio pages).

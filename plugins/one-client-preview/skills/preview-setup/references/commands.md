@@ -7,7 +7,7 @@ Work out the OS once: `uname -s` (`MINGW…`/`MSYS…` = Windows, `Darwin` = Mac
 `<base>` is the user's preview folder, saved in git config. Read it with:
 `git config --global --get one.previewFolder`
 
-`<repo>` is the folder `<base>/<name>-preview` (or `<base>/docs-studio`, `<base>/<name>-studio` for studio pages). Run repo commands as `cd "<repo>" && …` in one call, because the working folder may reset between calls.
+`<repo>` is the folder `<base>/<name>-preview` (or `<base>/<name>-studio` for studio pages). Run repo commands as `cd "<repo>" && …` in one call, because the working folder may reset between calls.
 
 **Studio pages:** the commands below are written for `-preview` repos. For a studio repo, use its real name wherever they say `<name>-preview`, and see **Studio pages** at the end for what else changes.
 
@@ -237,60 +237,18 @@ To re-publish after a passcode change: `gh workflow run deploy.yml --repo ONE-Cr
 
 ## Studio pages (studio.oneagency.one)
 
-What changes for `docs-studio` and `<name>-studio` repos (house-rules → Studio pages):
+What changes for `<name>-studio` repos (house-rules → Studio pages):
 
 | What | Command or rule |
 |---|---|
-| List studio repos | `gh repo list ONE-Creative-Agency --limit 200 --json name --jq '.[].name' \| grep -- '-studio$'` |
-| Get the shared docs repo | not in `<base>` yet: `cd "<base>" && gh repo clone ONE-Creative-Agency/docs-studio`; already there: `cd "<base>/docs-studio" && git fetch origin` |
-| Docs already in it | `cd "<base>/docs-studio" && git ls-tree -d --name-only origin/main:site` |
+| List studio repos | `gh repo list ONE-Creative-Agency --limit 200 --json name --jq '.[].name' \| grep -- '-studio$' \| grep -v '^docs-studio$'` |
 | Create a studio page with its own repo | `cd "<base>" && gh repo create ONE-Creative-Agency/<name>-studio --template ONE-Creative-Agency/studio-template --private --clone` |
 | Give the Studio team Write | `gh api -X PUT orgs/ONE-Creative-Agency/teams/studio/repos/ONE-Creative-Agency/<name>-studio -f permission=push` |
 | Refresh the publishing script | as in Keep the publishing tools current, but from **`studio-template`**: `gh api repos/ONE-Creative-Agency/studio-template/contents/tools/build.js -H "Accept: application/vnd.github.raw" > tools/build.js.new && mv tools/build.js.new tools/build.js` |
 
 **Names and links**
 - `<name>-studio`: `siteId` is `one-<slug>-studio`, live link `https://studio.oneagency.one/<slug>/` (e.g. repo `oceana-onboarding-studio`, site `one-oceana-onboarding-studio`, link `studio.oneagency.one/oceana-onboarding/`). The repo name must end in `-studio`; the site ID 6–30 characters.
-- `docs-studio`: site `one-docs-studio`. The list of docs is `https://studio.oneagency.one/docs/`; a doc is `https://studio.oneagency.one/docs/<doc-name>/`. `<doc-name>`: lowercase letters, numbers and hyphens, short and plain (`onboarding`, `traffic-process`, `rate-card-guide`).
 - Check a link: `curl -s -o /dev/null -w '%{http_code}' https://studio.oneagency.one/<slug>/` (`200` = good).
 - Adobe Fonts check and reminder: use `studio.oneagency.one` as `<domain>`.
 
-**A new doc in `docs-studio`**
-1. Its files go in `site/<doc-name>/`, with `index.html` as the doc's first page and its images, styles and scripts inside that folder (e.g. `site/<doc-name>/assets/`). Links inside the doc stay relative. Bringing in files: copy the site root's contents into `site/<doc-name>/`, never over `site/` itself.
-2. Add the doc to `site/index.html`, newest first, between the `DOCS:START` and `DOCS:END` comments, with the same markup as the other lines: `<li><a href="<doc-name>/"><span class="t"><Title></span><span class="d"><YYYY-MM-DD></span></a></li>`.
-3. Commit as `Docs: <Title>` (new) or `Docs: <Title> – <change>` (update).
-
-**Shared staging.** `docs-studio` has one `staging` branch for everyone. Before publishing, show `git log --oneline origin/main..origin/staging`: if it holds other people's docs, say so, because publishing puts those live too, and ask before going ahead.
-
-**No passcode, no job folder** for `docs-studio`. For a `<name>-studio` repo the passcode works as for previews, and the job folder copy goes to `03_Work Files/Studio page/<date> <label>`.
-
-**Previews board:** studio pages go on the same board. `kind`: `Studio doc`, `Tool` or `App`. A `<name>-studio` repo is one row (`doc_id` = repo name). Each doc in `docs-studio` is its own row: `doc_id` = `docs-studio-<doc-name>`, `repo` = `docs-studio`, `client` = `ONE Agency`, `passcode` = `false`, `clientLink` = the doc's live link.
-
-## Previews board (after every run)
-
-ONE's **Sites and previews** board on the studio docs shows every preview, its stage, its links and what it waits on. Update the preview's row at the end of every preview-new and preview-update run that changed something (a new preview, a push to staging, a publish, a passcode change), before the wrap-up message.
-
-- **Where:** one JSON file per row in the private repo `ONE-Creative-Agency/docs-studio`, at `src/data/boards/previews/<doc_id>.json`, where `<doc_id>` is the repo name unless said otherwise. They show on the studio docs at `https://studio.oneagency.one/docs/work/` about a minute after each write, and Ask ONE and search read them too. Board files are status, not docs: write them straight to `main`, no staging and no yes needed.
-- **Read first:** `gh api repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/previews/<doc_id>.json --jq .sha` and `gh api repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/previews/<doc_id>.json -H "Accept: application/vnd.github.raw"` (the sha and the current JSON). A 404 means no row yet.
-- **Write:** change only the fields that changed (every field for a new row), save the whole JSON as `<scratchpad>/board.json`, then `gh api -X PUT repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/previews/<doc_id>.json -f message="Board: <doc_id>, <stage>" -f content="$(base64 < "<scratchpad>/board.json" | tr -d '\n')" -f sha=<the sha you read>` (leave out `-f sha=` for a new row). A 409 or 422 means someone wrote it in between: read again and redo once.
-- **Can't update** (403 or 404 on the repo itself: this person can't write to docs-studio): say so in one line in the wrap-up ("The previews board wasn't updated: ask Nicky for write access to docs-studio") and carry on. Never a reason to stop.
-- **Never** put the passcode, keys, tokens or client messages on the board. Everyone at ONE with access can read it.
-
-| Field | What |
-|---|---|
-| `client` | the client's name as people say it ("Dalton Foundry") |
-| `repo` | the repo name |
-| `kind` | what it is: `Website`, `Brand guide`, `Dashboard`, `3D walkthrough`, `Packaging`, `Logo directions`, or a short name of your own |
-| `stage` | `building` (repo made, nothing on a link yet) · `staging` (the check link has work the client link doesn't) · `published` (the client link is up to date) · `archived` (only when the user says it's finished or replaced) |
-| `designer` | first name of who is working on it |
-| `round` | the latest commit label without the client name, e.g. `R18 new about page` |
-| `credit` | `ONE Agency`, `Small Circle` or `""` |
-| `passcode` | `true` or `false` (whether there's a passcode page, never the code) |
-| `clientLink` | `https://<domain>/<slug>/` once published to the client, else `""` |
-| `checkLink` | the latest staging link, else `""` |
-| `checkLinkExpires` | 30 days after the last staging push, as `YYYY-MM-DD` |
-| `waiting` | what's open, at most five: `[{"who": "Nicky" \| "Client" \| "Designer", "what": "<short line>"}]`; remove items that are done |
-| `next` | `{"label": "<the next step, one line>", "prompt": "<the exact text to paste into Claude Code to do it>"}` |
-| `note` | one optional line of context, or `""` |
-| `updated` | now, as an ISO date-time |
-
-Write in plain words for the studio, no em dashes. The `prompt` starts with the skill to run, e.g. `/preview-update Publish the dalton-2711 preview to the client.`
+**Passcode and job folder.** The passcode works as for previews, and the job folder copy goes to `03_Work Files/Studio page/<date> <label>`.
