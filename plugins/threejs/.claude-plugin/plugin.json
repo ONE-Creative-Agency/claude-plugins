@@ -1,7 +1,7 @@
 {
   "name": "threejs",
-  "version": "1.0.0",
-  "description": "Current three.js knowledge (r186, React Three Fiber 9, drei 10, gltf-transform 4): scenes, geometry, materials, lighting, textures, animation, loaders, shaders, post-processing, interaction, performance, asset pipeline. From cloudai-x/threejs-skills (MIT).",
+  "version": "1.1.0",
+  "description": "Current three.js knowledge (r188, React Three Fiber 9, drei 10, gltf-transform 4): scenes, geometry, materials, lighting, textures, animation, loaders, shaders, post-processing, interaction, performance, asset pipeline, WebXR, labels, physics, audio, exporters. From cloudai-x/threejs-skills (MIT).",
   "author": {
     "name": "ONE Creative Agency"
   },
