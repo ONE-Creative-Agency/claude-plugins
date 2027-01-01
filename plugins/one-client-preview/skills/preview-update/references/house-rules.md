@@ -45,7 +45,6 @@ Studio pages are **documents for a client, tools and small apps**, as opposed to
 | Live link (main) | `https://preview.oneagency.one/<slug>/` | `https://studio.oneagency.one/<slug>/` |
 | Passcode | usually yes | usually yes when a client gets it |
 
-- **There is no shared repo for internal studio docs.** The old one, `docs-studio`, was removed on 31 December 2026 and will be rebuilt. Never publish to it.
 - **`<name>-studio`** is **its own repo**, for documentation that goes to a client, or a published tool or app. Passcode recommended when a client gets it.
 - Studio pages have no Small Circle domain and no `domain` field in `preview.json`.
 - Everywhere these instructions say **client link** or **preview**, a studio page's live link on studio.oneagency.one and its repo apply instead. Pushing to `main` changes the live link, so the same "confirm first" rule holds.
@@ -57,7 +56,7 @@ Studio pages are **documents for a client, tools and small apps**, as opposed to
 2. **Confirm before anything the client will see**, which means any push to `main`. Say plainly "This updates the client link `https://<domain>/<slug>/`" and wait for a clear yes in the chat.
 3. **Never** force-push, reset hard, delete a repo, delete a branch on GitHub, delete a Firebase site, or change repo settings other than setting the `PREVIEW_PASSCODE` secret and adding the Studio team to a new preview. If one of these is needed, tell the user to ask Nicky.
 4. **Never run Firebase commands locally.** Publishing happens only on GitHub.
-5. **Only touch repos in ONE-Creative-Agency whose name ends in `-preview` or `-studio`**, except `docs-studio`, which is archived. Never edit `tools/` or `.github/` in them, except for refreshing `tools/build.js` from the matching template (commands.md → Keep the publishing tools current).
+5. **Only touch repos in ONE-Creative-Agency whose name ends in `-preview` or `-studio`**. Never edit `tools/` or `.github/` in them, except for refreshing `tools/build.js` from the matching template (commands.md → Keep the publishing tools current).
 6. Keep command output out of the chat. Summarise it in a line.
 7. When something fails, quote the one line of the error that matters, say what it means in plain words, and say who fixes it (the user, or Nicky). Don't retry the same failing command more than once.
 8. **Job folders on the NAS are read-only except for one thing:** after a publish to the client link, add a new dated copy of the site under `03_Work Files/Website preview/` (`03_Work Files/Studio page/` for a `<name>-studio` repo). Never delete, move or overwrite anything there. Never put the project folder itself on the NAS or in a synced folder.

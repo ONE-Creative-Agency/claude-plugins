@@ -95,8 +95,6 @@ Changes requested: make them in `site/`, commit, push staging again, and send th
 
 Same flow and checks as above, with the studio names, template and links (house-rules → Studio pages, commands.md → Studio pages).
 
-ONE has no shared place for internal studio docs at the moment: the old one was removed on 31 December 2026 and will be rebuilt. If someone wants to publish an internal how-to, say so and send them to Nicky.
-
 Each studio page gets its own repo, `<name>-studio`. Follow steps 2–9 above with these changes:
 - **Step 2:** ask **Client** (or "ONE Agency" for an internal tool), **Where does it come from?**, **Passcode page?** (recommend yes if a client gets it, no for an internal tool) and **Credit line** ("Prepared by ONE Agency" / "No credit"; no Small Circle domain). Names: repo `<short-name>-studio`, which **must end in `-studio`**; site `one-<short-name>-studio`; link `https://studio.oneagency.one/<short-name>/`.
 - **Step 3:** create from `studio-template` and give the Studio team Write (commands.md → Studio pages). In `preview.json` fill `client`, `siteId`, `passcode`, `credit`; never add `domain`.
