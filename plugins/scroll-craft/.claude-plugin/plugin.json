@@ -1,0 +1,11 @@
+{
+  "name": "scroll-craft",
+  "version": "1.0.0",
+  "description": "Build scroll-driven landing pages: scrolling plays video, moves layers, pins sections or flies through a scene, and the page is checked at every scroll position. From nateherkai/scroll-craft (MIT), with ONE's rules for client work.",
+  "author": {
+    "name": "ONE Creative Agency"
+  },
+  "keywords": ["scroll", "scrollytelling", "landing-page", "parallax", "video-scrub", "motion"],
+  "homepage": "https://github.com/nateherkai/scroll-craft",
+  "license": "MIT"
+}
