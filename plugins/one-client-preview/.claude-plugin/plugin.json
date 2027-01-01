@@ -1,7 +1,7 @@
 {
   "name": "one-client-preview",
-  "version": "0.9.0",
-  "description": "Put client work online as private preview links for ONE studio staff (websites, brand guides, dashboards, 3D walkthroughs), and publish studio pages (docs, guides, data pages, tools) on studio.oneagency.one: first-time setup, new previews and studio pages, send to staging, publish, passcode pages. How-to: https://claude.ai/artifact/HvFBWRbBwt2SjyZcAC7wvK",
+  "version": "0.10.0",
+  "description": "Put client work online as private preview links for ONE studio staff (websites, brand guides, dashboards, 3D walkthroughs), and publish client documents, tools and apps on their own link at studio.oneagency.one: first-time setup, new previews and studio pages, send to staging, publish, passcode pages.",
   "author": {
     "name": "ONE Creative Agency"
   },
@@ -13,8 +13,6 @@
     "brand guide",
     "dashboard",
     "3D",
-    "studio pages",
-    "documentation"
-  ],
-  "homepage": "https://claude.ai/artifact/HvFBWRbBwt2SjyZcAC7wvK"
+    "studio pages"
+  ]
 }

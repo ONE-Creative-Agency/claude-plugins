@@ -150,7 +150,7 @@ Before launch the staging link is also the client's review link. With the `STAGI
 | Who has Sanity access | `cd "<repo>" && npx sanity users list --invitations` |
 | Invite an editor (after the user's yes; needs Sanity project admin) | `cd "<repo>" && npx sanity users invite <email> --role <editor\|administrator\|viewer>` |
 
-- The passcode is light gatekeeping, not real security. Never write it in a file, commit message, the board or a handover; it lives in the GitHub secret and with the job in ONE Flow.
+- The passcode is light gatekeeping, not real security. Never write it in a file, commit message or handover; it lives in the GitHub secret and with the job in ONE Flow.
 - **Sanity roles depend on the project's plan.** Free: Administrator and Viewer only. Growth and up: also Editor (edit and publish, no project settings), Contributor (drafts only) and Developer. Editors and Administrators take a paid seat on Growth; Viewers are free. If `--role editor` is refused, the project is on Free: ask (site-update → Job G).
 - An invite is an email from Sanity to someone outside ONE: always confirm the addresses and role first. Pending invites show in `users list --invitations`; a person who signs in with a different method than they were invited with arrives as a separate account with no access (Nicky removes it and re-invites).
 - The client's editors use the Studio at `<check link>/admin` before launch and `https://<domain>/admin` after; the CORS addresses already cover both.
@@ -187,35 +187,6 @@ Document ids: `siteSettings-<lang>`, `navigation-<lang>`, `page-<name>-<lang>`. 
 
 Cloudflare refuses any single file over 25 MB. Before pushing: `cd "<repo>" && find public -type f -size +24M`. Videos go in Sanity (file field) or are compressed; never commit them over 24 MB.
 
-## Sites board (after every run)
-
-ONE's **Sites and previews** board on the studio docs shows every client site, its stage and what it waits on. Update the site's row at the end of every site-new, site-build, site-launch and site-update run, before the wrap-up message.
-
-- **Where:** one JSON file per row in the private repo `ONE-Creative-Agency/docs-studio`, at `src/data/boards/sites/<doc_id>.json`, where `<doc_id>` is the repo name unless said otherwise. They show on the studio docs at `https://studio.oneagency.one/docs/work/` about a minute after each write, and Ask ONE and search read them too. Board files are status, not docs: write them straight to `main`, no staging and no yes needed.
-- **Read first:** `gh api repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/sites/<doc_id>.json --jq .sha` and `gh api repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/sites/<doc_id>.json -H "Accept: application/vnd.github.raw"` (the sha and the current JSON). A 404 means no row yet.
-- **Write:** change only the fields that changed (every field for a new row), save the whole JSON as `<scratchpad>/board.json`, then `gh api -X PUT repos/ONE-Creative-Agency/docs-studio/contents/src/data/boards/sites/<doc_id>.json -f message="Board: <doc_id>, <stage>" -f content="$(base64 < "<scratchpad>/board.json" | tr -d '\n')" -f sha=<the sha you read>` (leave out `-f sha=` for a new row). A 409 or 422 means someone wrote it in between: read again and redo once.
-- **Can't update** (403 or 404 on the repo itself: this person can't write to docs-studio): say so in one line in the wrap-up ("The sites board wasn't updated: ask Nicky for write access to docs-studio") and carry on. Never a reason to stop.
-- **Never** put keys, tokens, passwords or client messages on the board. Everyone at ONE with access can read it.
-
-| Field | What |
-|---|---|
-| `client` | the client's name as people say it ("UnBread") |
-| `repo` | the repo name |
-| `stage` | `not-started` · `building` (site-new done, site-build under way) · `staging` (built and on the check link for the client) · `live` (published on the client's domain) |
-| `paused` | `true` when the client asked to wait, otherwise `false` |
-| `designer` | first name of who builds it |
-| `languages` | e.g. `["English", "Arabic"]`, main language first |
-| `contact` | where the contact form goes, or `""` |
-| `design` | where the approved design is, in a few words |
-| `checkLink` | `https://<repo>.studioreview.page` once staging has deployed, else `""` |
-| `liveUrl` | the live address once launched, else `""` |
-| `waiting` | what's open, at most five: `[{"who": "Nicky" \| "Client" \| "Designer", "what": "<short line>"}]`; remove items that are done |
-| `next` | `{"label": "<the next step, one line>", "prompt": "<the exact text to paste into Claude Code to do it>"}` |
-| `note` | one optional line of context, or `""` |
-| `updated` | now, as an ISO date-time |
-
-Write in plain words for the studio, no em dashes. The `prompt` starts with the skill to run, e.g. `/site-build Build the UnBread site from the design in ONE-Creative-Agency/unbread-source.`
-
 ## SEO reports
 
 ONE's monthly SEO reports live in the private repo `ONE-Creative-Agency/one-seo-reports`, from free sources only: Google Search Console, Bing Webmaster Tools, Cloudflare Web Analytics, PageSpeed Insights and ONE's own site audit. A GitHub Action runs on the 3rd of each month for every site in its `sites.json` and commits `reports/<repo>/<YYYY-MM>.json`. Keys are repo secrets that only Nicky sets; never ask for them or put them anywhere else.
@@ -224,10 +195,7 @@ ONE's monthly SEO reports live in the private repo `ONE-Creative-Agency/one-seo-
 - **Run a report now:** `gh workflow run collect.yml --repo ONE-Creative-Agency/one-seo-reports -f site=<repo>` (add `-f month=YYYY-MM` for a given month), watch it (`gh run watch`), then pull. The audit alone can also run locally: `node collect.mjs --site <repo> --only audit`; don't commit local runs, the Action does that.
 - **Which sources ONE can read:** run the workflow with `-f check=true` and read the log. It lists the Search Console properties and Bing sites the keys can see.
 - **Add or change a site:** edit `sites.json` (`repo`, `client`, `url` = live home page, `searchConsole` = `sc-domain:<domain>` or the URL-prefix property, `bing` = the site URL as Bing shows it, `cloudflareSiteTag`). Leave a source `null` until ONE has access. Commit `<Client>: SEO report settings` and push to `main` (this repo has no staging).
-- **Put it on the board:** `node board-doc.mjs <repo> > "<scratchpad>/seo-<repo>.json"`, then add two things before writing it:
-  - `fixes`: the three changes that would help most, in order, each `{"title": "<what to do, one sentence>", "why": "<the evidence from the report, with numbers>", "who": "<Designer | Nicky | Client | site-launch | in Sanity>"}`. Base them only on the report (audit issues, falling clicks or positions, slow pages, searches with many impressions but few clicks, pages that rank 5 to 20). Never invent search volumes or rankings the report doesn't have.
-  - `note`: one line of context, or `""`.
-  Then write it to the board the same way as a site row (Sites board, above), at `src/data/boards/seo/<repo>.json`: read the sha, replace the whole file, or create it. If the write is refused, say so in one line in the wrap-up.
+- **The three fixes:** from the latest `reports/<repo>/<YYYY-MM>.json`, pick the three changes that would help most, in order. For each: what to do in one sentence, the evidence from the report with numbers, and who does it (Designer, Nicky, Client, site-launch, or in Sanity). Base them only on the report (audit issues, falling clicks or positions, slow pages, searches with many impressions but few clicks, pages that rank 5 to 20). Never invent search volumes or rankings the report doesn't have.
 
 **Search Console and Bing access, per site** (Nicky's part; Claude writes the handover):
 - **ONE sets it up:** a Search Console Domain property `sc-domain:<domain>`, verified with a DNS TXT record (easiest when the domain is on ONE's Cloudflare). Add the service account (its email is in the one-seo-reports README) as a **Restricted** user. In Bing Webmaster Tools, **Import from Google Search Console**. Submit `https://<domain>/sitemap-index.xml` in both.
