@@ -24,6 +24,12 @@
       "homepage": "https://github.com/cloudai-x/threejs-skills"
     },
     {
+      "name": "scroll-craft",
+      "source": "./plugins/scroll-craft",
+      "description": "Scroll-driven landing pages: scrolling plays video, moves layers or flies through a scene, and the page is checked at every scroll position. From nateherkai/scroll-craft (MIT), with ONE's rules for client work.",
+      "homepage": "https://github.com/nateherkai/scroll-craft"
+    },
+    {
       "name": "modern-web-guidance",
       "source": {
         "source": "github",
